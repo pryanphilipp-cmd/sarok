@@ -1,0 +1,2834 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAROK — Water Scarcity Through The Eyes of The Community</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #07111a;
+            --bg-secondary: #0c1b29;
+            --bg-elevated: #122638;
+            --jungle-canopy: #0f2922;
+            --jungle-fern: #1e4d3b;
+            --accent-blue: #2589bd;
+            --accent-blue-bright: #4cc9f0;
+            --accent-gold: #e0c078;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a9bc;
+            --border-color: rgba(148, 169, 188, 0.16);
+            --nav-bg: rgba(7, 17, 26, 0.86);
+            --shadow-heavy: 0 24px 60px rgba(2, 8, 15, 0.65);
+
+            --font-display: 'Anton', sans-serif;
+            --font-serif: 'Instrument Serif', serif;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f4f7fa;
+            --bg-elevated: #ffffff;
+            --jungle-canopy: #e6f2ed;
+            --jungle-fern: #2d6a4f;
+            --accent-blue: #0066cc;
+            --accent-blue-bright: #0284c7;
+            --accent-gold: #9a6b16;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: rgba(15, 23, 42, 0.12);
+            --nav-bg: rgba(255, 255, 255, 0.9);
+            --shadow-heavy: 0 20px 50px rgba(15, 23, 42, 0.08);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.65;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            padding: 0.9rem clamp(1rem, 5vw, 5rem);
+            background: var(--nav-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .brand-mark {
+            width: 10px;
+            height: 24px;
+            background: linear-gradient(180deg, var(--accent-blue-bright), var(--jungle-fern));
+            display: inline-block;
+            border-radius: 2px;
+        }
+
+        .brand-name {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 3vw, 1.85rem);
+            letter-spacing: 0.06em;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+
+        .nav-tab {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: clamp(0.78rem, 1.4vw, 0.88rem);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            padding: 0.48rem clamp(0.6rem, 1.4vw, 1rem);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+
+        .nav-tab.active {
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+            box-shadow: inset 0 -2px 0 var(--accent-blue);
+        }
+
+        .theme-quick-btn {
+            margin-left: 0.25rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 0.48rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            white-space: nowrap;
+        }
+
+        .theme-quick-btn:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .view-section {
+            min-height: calc(100dvh - 68px);
+        }
+
+        .jungle-atmosphere {
+            position: relative;
+            background:
+                radial-gradient(ellipse at 12% 0%, rgba(30, 77, 59, 0.32) 0%, transparent 50%),
+                radial-gradient(ellipse at 88% 15%, rgba(37, 137, 189, 0.22) 0%, transparent 52%),
+                var(--bg-primary);
+        }
+
+        [data-theme="light"] .jungle-atmosphere {
+            background:
+                radial-gradient(ellipse at 12% 0%, rgba(45, 106, 79, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 88% 15%, rgba(2, 132, 199, 0.08) 0%, transparent 52%),
+                var(--bg-primary);
+        }
+
+        .hero-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: clamp(2.2rem, 5vw, 4.5rem) clamp(1.1rem, 5vw, 5rem) clamp(3rem, 6vw, 5rem);
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+            gap: clamp(2rem, 4.5vw, 4.2rem);
+            align-items: center;
+        }
+
+        .hero-copy-col {
+            min-width: 0;
+        }
+
+        .kicker-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .kicker-pill {
+            font-size: clamp(0.65rem, 1.2vw, 0.72rem);
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent-blue-bright);
+            background: rgba(37, 137, 189, 0.12);
+            border: 1px solid rgba(37, 137, 189, 0.3);
+            padding: 0.32rem 0.7rem;
+            border-radius: 3px;
+        }
+
+        [data-theme="light"] .kicker-pill {
+            color: var(--accent-blue);
+            background: rgba(0, 102, 204, 0.08);
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(3.6rem, 8.5vw, 7.6rem);
+            line-height: 0.94;
+            letter-spacing: 0.02em;
+            margin-bottom: 1.1rem;
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+            color: var(--accent-gold);
+            margin-bottom: 1.25rem;
+            line-height: 1.25;
+        }
+
+        .hero-summary {
+            color: var(--text-secondary);
+            font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+            max-width: 560px;
+            margin-bottom: 2rem;
+        }
+
+        .cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: #ffffff;
+            border: none;
+            padding: 0.9rem 1.75rem;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: clamp(0.8rem, 1.3vw, 0.88rem);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: transform 0.18s ease, background-color 0.18s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-blue-bright);
+            color: #07111a;
+            transform: translateY(-2px);
+        }
+
+        [data-theme="light"] .btn-primary:hover {
+            background: #0052a3;
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 0.9rem 1.65rem;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: clamp(0.8rem, 1.3vw, 0.88rem);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.18s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .cinema-spotlight-stage {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 1.25rem 0.25rem;
+            isolation: isolate;
+        }
+
+        .spotlight-beam-left {
+            position: absolute;
+            top: -26%;
+            left: -18%;
+            width: 68%;
+            height: 92%;
+            background: conic-gradient(
+                from 135deg at 35% 15%,
+                transparent 0deg,
+                rgba(224, 192, 120, 0.28) 18deg,
+                rgba(76, 201, 240, 0.16) 34deg,
+                transparent 52deg
+            );
+            filter: blur(18px);
+            transform-origin: 20% 10%;
+            animation: beamSweepLeft 7s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .spotlight-beam-right {
+            position: absolute;
+            top: -26%;
+            right: -18%;
+            width: 68%;
+            height: 92%;
+            background: conic-gradient(
+                from 200deg at 65% 15%,
+                transparent 0deg,
+                rgba(76, 201, 240, 0.25) 18deg,
+                rgba(224, 192, 120, 0.18) 34deg,
+                transparent 52deg
+            );
+            filter: blur(18px);
+            transform-origin: 80% 10%;
+            animation: beamSweepRight 7s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes beamSweepLeft {
+            0% { transform: rotate(-6deg); opacity: 0.78; }
+            100% { transform: rotate(7deg); opacity: 1; }
+        }
+
+        @keyframes beamSweepRight {
+            0% { transform: rotate(6deg); opacity: 0.78; }
+            100% { transform: rotate(-7deg); opacity: 1; }
+        }
+
+        .cinema-screen-frame {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            background: linear-gradient(180deg, #132232 0%, #09111a 100%);
+            border: 1px solid rgba(224, 192, 120, 0.38);
+            border-radius: 8px;
+            padding: clamp(0.55rem, 1.4vw, 0.9rem);
+            box-shadow:
+                0 0 42px rgba(224, 192, 120, 0.16),
+                0 24px 60px rgba(0, 0, 0, 0.75);
+        }
+
+        [data-theme="light"] .cinema-screen-frame {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border-color: rgba(154, 107, 22, 0.45);
+            box-shadow:
+                0 0 36px rgba(224, 192, 120, 0.22),
+                0 20px 48px rgba(15, 23, 42, 0.2);
+        }
+
+        .cinema-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0 0.2rem 0.55rem;
+            font-size: clamp(0.6rem, 1.1vw, 0.68rem);
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+        }
+
+        .cinema-bulb-strip {
+            display: flex;
+            gap: 0.32rem;
+            flex-shrink: 0;
+        }
+
+        .cinema-bulb {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #fef08a;
+            box-shadow: 0 0 8px #fef08a;
+            animation: bulbPulse 1.8s ease-in-out infinite alternate;
+        }
+
+        .cinema-bulb:nth-child(2) { animation-delay: 0.3s; }
+        .cinema-bulb:nth-child(3) { animation-delay: 0.6s; }
+        .cinema-bulb:nth-child(4) { animation-delay: 0.9s; }
+
+        @keyframes bulbPulse {
+            0% { opacity: 0.45; }
+            100% { opacity: 1; }
+        }
+
+        .cinema-poster-img {
+            width: 100%;
+            height: auto;
+            max-height: 68dvh;
+            object-fit: contain;
+            display: block;
+            border-radius: 4px;
+            background: #060b10;
+        }
+
+        .cinema-floor-glow {
+            position: relative;
+            z-index: 1;
+            width: 84%;
+            height: 20px;
+            margin: 0.35rem auto 0;
+            background: radial-gradient(ellipse at center, rgba(224, 192, 120, 0.38) 0%, transparent 72%);
+            filter: blur(8px);
+            pointer-events: none;
+        }
+
+        .editorial-band {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: clamp(3rem, 6vw, 5rem) clamp(1.1rem, 5vw, 5rem);
+        }
+
+        .editorial-grid {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+            gap: clamp(1.75rem, 4vw, 3.8rem);
+        }
+
+        .section-eyebrow {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent-blue);
+            margin-bottom: 0.6rem;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.1rem, 4.5vw, 2.9rem);
+            line-height: 1.05;
+            letter-spacing: 0.02em;
+        }
+
+        .editorial-copy {
+            min-width: 0;
+        }
+
+        .editorial-copy p {
+            color: var(--text-secondary);
+            font-size: clamp(0.96rem, 1.5vw, 1.06rem);
+            margin-bottom: 2rem;
+        }
+
+        .editorial-copy strong {
+            color: var(--text-primary);
+        }
+
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.25rem;
+            padding-top: 1.75rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .stat-block h4 {
+            font-family: var(--font-display);
+            font-size: clamp(1.75rem, 3vw, 2.2rem);
+            color: var(--accent-blue-bright);
+            line-height: 1.1;
+            margin-bottom: 0.25rem;
+        }
+
+        [data-theme="light"] .stat-block h4 {
+            color: var(--accent-blue);
+        }
+
+        .stat-block p {
+            font-size: 0.85rem;
+            margin-bottom: 0;
+        }
+
+        .credits-wrapper {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: clamp(3rem, 6vw, 5rem) clamp(1.1rem, 5vw, 5rem);
+        }
+
+        .credits-grid {
+            margin-top: 2.25rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+            gap: 1.15rem;
+        }
+
+        .credit-tile {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--jungle-fern);
+            padding: 1.35rem;
+            border-radius: 4px;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .credit-tile:hover {
+            transform: translateY(-3px);
+            border-left-color: var(--accent-blue);
+        }
+
+        .credit-role {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: var(--accent-blue);
+            margin-bottom: 0.4rem;
+        }
+
+        .credit-person {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            overflow-wrap: anywhere;
+        }
+
+        .game-shell {
+            position: relative;
+            min-height: calc(100dvh - 68px);
+            display: flex;
+            flex-direction: column;
+            background:
+                radial-gradient(ellipse at 25% 10%, rgba(30, 77, 59, 0.45) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 85%, rgba(37, 137, 189, 0.28) 0%, transparent 60%),
+                linear-gradient(180deg, #07131c 0%, #091c18 100%);
+            user-select: none;
+            overflow: hidden;
+        }
+
+        .game-shell:fullscreen,
+        .game-shell:-webkit-full-screen {
+            min-height: 100dvh;
+            width: 100vw;
+        }
+
+        [data-theme="light"] .game-shell {
+            background:
+                radial-gradient(ellipse at 25% 10%, rgba(45, 106, 79, 0.14) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 85%, rgba(2, 132, 199, 0.14) 0%, transparent 60%),
+                linear-gradient(180deg, #f0f7fa 0%, #e6f2ec 100%);
+        }
+
+        .jungle-canopy-rays {
+            position: absolute;
+            inset: -15%;
+            background: repeating-linear-gradient(
+                116deg,
+                transparent 0%,
+                transparent 14%,
+                rgba(76, 201, 240, 0.04) 18%,
+                transparent 24%
+            );
+            pointer-events: none;
+            animation: canopySway 14s ease-in-out infinite alternate;
+        }
+
+        @keyframes canopySway {
+            0% { transform: translateX(-2%); }
+            100% { transform: translateX(2%); }
+        }
+
+        .game-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.9rem clamp(1rem, 5vw, 5rem);
+            background: var(--nav-bg);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 10;
+        }
+
+        .hud-metric {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .hud-metric:last-child {
+            text-align: right;
+        }
+
+        .hud-label {
+            display: block;
+            font-size: clamp(0.58rem, 1.1vw, 0.7rem);
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--text-secondary);
+        }
+
+        .hud-number {
+            font-family: var(--font-display);
+            font-size: clamp(1.45rem, 3.6vw, 2.15rem);
+            letter-spacing: 0.04em;
+            color: var(--text-primary);
+        }
+
+        .bucket-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            flex-shrink: 0;
+        }
+
+        .bucket-vessel {
+            position: relative;
+            width: clamp(54px, 8vw, 72px);
+            height: clamp(60px, 9vw, 80px);
+            border: 2.5px solid var(--accent-blue-bright);
+            border-top: none;
+            border-radius: 0 0 16px 16px;
+            background: rgba(37, 137, 189, 0.08);
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        }
+
+        [data-theme="light"] .bucket-vessel {
+            border-color: var(--accent-blue);
+        }
+
+        .bucket-lip {
+            position: absolute;
+            top: 0;
+            left: -4px;
+            right: -4px;
+            height: 5px;
+            background: var(--accent-blue-bright);
+        }
+
+        [data-theme="light"] .bucket-lip {
+            background: var(--accent-blue);
+        }
+
+        .bucket-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, #72efdd 0%, var(--accent-blue) 100%);
+            transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .bucket-ripple {
+            position: absolute;
+            top: -5px;
+            left: -50%;
+            width: 200%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.55);
+            border-radius: 45%;
+            animation: waveFlow 2s linear infinite;
+        }
+
+        @keyframes waveFlow {
+            0% { transform: translateX(0) rotate(0deg); }
+            100% { transform: translateX(25%) rotate(360deg); }
+        }
+
+        .bucket-bump {
+            animation: vesselPulse 0.22s ease;
+        }
+
+        @keyframes vesselPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+
+        .bucket-tag {
+            font-size: clamp(0.55rem, 1vw, 0.65rem);
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--accent-blue-bright);
+            text-align: center;
+        }
+
+        [data-theme="light"] .bucket-tag {
+            color: var(--accent-blue);
+        }
+
+        .game-prompt-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -44%);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--accent-blue);
+            border-radius: 6px;
+            padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.25rem, 3.5vw, 2.2rem);
+            max-width: 520px;
+            width: min(92%, 520px);
+            text-align: center;
+            z-index: 20;
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .game-prompt-card h2 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5.2vw, 2.8rem);
+            line-height: 1.04;
+            margin: 0.7rem 0 0.85rem;
+        }
+
+        .game-prompt-card p {
+            color: var(--text-secondary);
+            font-size: clamp(0.88rem, 1.4vw, 0.96rem);
+            margin-bottom: 1.3rem;
+        }
+
+        .player-name-input {
+            width: 100%;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0.8rem 1rem;
+            font-family: var(--font-sans);
+            font-size: 0.96rem;
+            margin-bottom: 0.45rem;
+            text-align: center;
+        }
+
+        .player-name-input:focus {
+            outline: none;
+            border-color: var(--accent-blue-bright);
+        }
+
+        .input-error {
+            font-size: 0.82rem;
+            color: #f87171;
+            margin-bottom: 0.9rem;
+            min-height: 1.1rem;
+        }
+
+        .countdown-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(7, 17, 26, 0.72);
+            backdrop-filter: blur(6px);
+            z-index: 25;
+        }
+
+        .countdown-number {
+            font-family: var(--font-display);
+            font-size: clamp(4.5rem, 15vw, 9.5rem);
+            line-height: 1;
+            letter-spacing: 0.04em;
+            color: var(--accent-blue-bright);
+            text-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+            animation: countPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .countdown-number.sarok-call {
+            color: var(--accent-gold);
+            letter-spacing: 0.08em;
+        }
+
+        @keyframes countPop {
+            0% { transform: scale(0.55); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .raindrop-arena {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 380px;
+            cursor: crosshair;
+            z-index: 5;
+            touch-action: manipulation;
+        }
+
+        .raindrop-target {
+            position: absolute;
+            width: 46px;
+            height: 46px;
+            background: radial-gradient(
+                circle at 32% 28%,
+                #ffffff 0%,
+                #90e0ef 35%,
+                var(--accent-blue) 85%,
+                #184e77 100%
+            );
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            border-radius: 0 50% 50% 50%;
+            transform: rotate(45deg);
+            cursor: pointer;
+            box-shadow: 0 10px 22px rgba(2, 12, 24, 0.45);
+            animation: dropEntry 0.12s ease-out;
+        }
+
+        @keyframes dropEntry {
+            0% { transform: rotate(45deg) scale(0.35); opacity: 0; }
+            100% { transform: rotate(45deg) scale(1); opacity: 1; }
+        }
+
+        .raindrop-target.fade-drop {
+            transform: rotate(45deg) scale(0.15);
+            opacity: 0;
+            transition: all 0.12s ease-in;
+        }
+
+        .water-burst {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--accent-blue-bright);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            animation: burstRing 0.4s ease-out forwards;
+        }
+
+        @keyframes burstRing {
+            0% { width: 14px; height: 14px; opacity: 1; }
+            100% { width: 76px; height: 76px; opacity: 0; }
+        }
+
+        .popcorn-celebration {
+            background: linear-gradient(135deg, rgba(224, 192, 120, 0.16), rgba(37, 137, 189, 0.18));
+            border: 1px solid rgba(224, 192, 120, 0.5);
+            border-radius: 6px;
+            padding: clamp(1.25rem, 3vw, 1.75rem);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .popcorn-icon-stage {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(224, 192, 120, 0.3), transparent 72%);
+            margin-bottom: 0.65rem;
+            animation: popcornBounce 2s ease-in-out infinite, popcornReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .popcorn-svg {
+            width: 58px;
+            height: 58px;
+            filter: drop-shadow(0 8px 18px rgba(224, 192, 120, 0.45));
+        }
+
+        @keyframes popcornReveal {
+            0% { transform: scale(0.25) rotate(-14deg); opacity: 0; }
+            70% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        @keyframes popcornBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .popcorn-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.55rem, 3.8vw, 2rem);
+            letter-spacing: 0.04em;
+            color: var(--accent-gold);
+            margin-bottom: 0.25rem;
+        }
+
+        .popcorn-sub {
+            font-size: clamp(0.9rem, 1.5vw, 1.02rem);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .fail-outcome-box {
+            background: rgba(127, 29, 29, 0.18);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            border-radius: 6px;
+            padding: clamp(1.25rem, 3vw, 1.5rem);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        [data-theme="light"] .fail-outcome-box {
+            background: rgba(254, 226, 226, 0.75);
+            border-color: rgba(220, 38, 38, 0.35);
+        }
+
+        .fail-outcome-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 3.5vw, 1.85rem);
+            letter-spacing: 0.04em;
+            color: #f87171;
+            margin-bottom: 0.25rem;
+        }
+
+        [data-theme="light"] .fail-outcome-title {
+            color: #b91c1c;
+        }
+
+        .fail-outcome-sub {
+            font-size: clamp(0.9rem, 1.5vw, 0.98rem);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .confetti-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 950;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: fixed;
+            top: -16px;
+            width: 10px;
+            height: 16px;
+            border-radius: 2px;
+            opacity: 0.95;
+            animation: confettiFall var(--fall-duration, 3.2s) linear var(--fall-delay, 0s) forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translate3d(0, -10px, 0) rotate(0deg);
+                opacity: 1;
+            }
+            85% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate3d(var(--drift-x, 40px), 105vh, 0) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .reflection-shell {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: clamp(2rem, 5vw, 3.5rem) clamp(1.1rem, 5vw, 3rem) 4.5rem;
+        }
+
+        .reflection-banner {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--accent-blue);
+            border-radius: 6px;
+            padding: clamp(1.4rem, 3.5vw, 2.25rem);
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .reflection-heading {
+            font-family: var(--font-display);
+            font-size: clamp(1.9rem, 4.8vw, 3.1rem);
+            line-height: 1.05;
+            margin: 0.6rem 0 0.9rem;
+        }
+
+        .reflection-quote {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: clamp(1.25rem, 2.6vw, 1.65rem);
+            line-height: 1.3;
+            color: var(--accent-gold);
+            margin-bottom: 1.35rem;
+        }
+
+        .collected-summary-box {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding-top: 1.15rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .collected-caption {
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .collected-total-value {
+            font-family: var(--font-display);
+            font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+            color: var(--accent-blue-bright);
+        }
+
+        [data-theme="light"] .collected-total-value {
+            color: var(--accent-blue);
+        }
+
+        .moment-intro {
+            margin-bottom: 1.5rem;
+        }
+
+        .moment-intro h3 {
+            font-family: var(--font-display);
+            font-size: clamp(1.65rem, 3.2vw, 2rem);
+            letter-spacing: 0.02em;
+            margin-bottom: 0.3rem;
+        }
+
+        .moment-intro p {
+            color: var(--text-secondary);
+            font-size: 0.96rem;
+        }
+
+        .question-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: clamp(1.2rem, 3vw, 1.75rem);
+            margin-bottom: 1.15rem;
+        }
+
+        .question-title {
+            font-weight: 700;
+            font-size: clamp(0.95rem, 1.5vw, 1.02rem);
+            margin-bottom: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.68rem 0.85rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            cursor: pointer;
+            font-size: clamp(0.88rem, 1.4vw, 0.94rem);
+            color: var(--text-secondary);
+            transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+        }
+
+        .option-item:hover {
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+        }
+
+        .option-item input[type="radio"] {
+            accent-color: var(--accent-blue);
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .reflection-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            margin-top: 1.75rem;
+        }
+
+        .history-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .history-empty {
+            background: var(--bg-secondary);
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 2.25rem 1.25rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .history-entry-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-blue);
+            border-radius: 6px;
+            padding: clamp(1.15rem, 2.8vw, 1.65rem);
+        }
+
+        .history-entry-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            margin-bottom: 0.85rem;
+            padding-bottom: 0.7rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .history-player-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            overflow-wrap: anywhere;
+        }
+
+        .history-meta-date {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .history-points-badge {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            letter-spacing: 0.04em;
+            color: var(--accent-blue-bright);
+            background: rgba(37, 137, 189, 0.14);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+        }
+
+        [data-theme="light"] .history-points-badge {
+            color: var(--accent-blue);
+            background: rgba(0, 102, 204, 0.1);
+        }
+
+        .history-status-tag {
+            font-size: 0.76rem;
+            font-weight: 700;
+            margin-left: 0.45rem;
+        }
+
+        .history-status-tag.won {
+            color: var(--accent-gold);
+        }
+
+        .history-status-tag.failed {
+            color: #f87171;
+        }
+
+        .history-answers-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            overflow-wrap: anywhere;
+        }
+
+        .history-answers-grid strong {
+            color: var(--text-primary);
+        }
+
+        .page-container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: clamp(2.5rem, 5.5vw, 4.5rem) clamp(1.1rem, 5vw, 5rem);
+        }
+
+        .settings-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .reviews-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+            gap: clamp(1.75rem, 4vw, 3rem);
+            margin-top: 2rem;
+            align-items: start;
+        }
+
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.15rem;
+        }
+
+        .review-empty-state {
+            background: var(--bg-secondary);
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 2.25rem 1.25rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .review-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: clamp(1.2rem, 2.8vw, 1.75rem);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .review-header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .reviewer-name {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .reviewer-role {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .review-stars {
+            color: var(--accent-gold);
+            letter-spacing: 0.1em;
+            font-size: 0.9rem;
+        }
+
+        .delete-review-btn {
+            background: transparent;
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            border-radius: 4px;
+            padding: 0.28rem 0.6rem;
+            font-family: var(--font-sans);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        .delete-review-btn:hover {
+            background: rgba(248, 113, 113, 0.16);
+            color: #fca5a5;
+        }
+
+        [data-theme="light"] .delete-review-btn {
+            color: #b91c1c;
+            border-color: rgba(185, 28, 28, 0.3);
+        }
+
+        [data-theme="light"] .delete-review-btn:hover {
+            background: rgba(220, 38, 38, 0.1);
+            color: #991b1b;
+        }
+
+        .review-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            overflow-wrap: anywhere;
+        }
+
+        .review-form-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--accent-blue);
+            border-radius: 6px;
+            padding: clamp(1.35rem, 3vw, 2rem);
+        }
+
+        .review-form-box h3 {
+            font-family: var(--font-display);
+            font-size: clamp(1.55rem, 3vw, 1.9rem);
+            margin-bottom: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0.72rem 0.85rem;
+            font-family: var(--font-sans);
+            font-size: 0.92rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+            gap: 1.25rem;
+            margin-top: 2rem;
+        }
+
+        .setting-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: clamp(1.25rem, 2.8vw, 1.85rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.15rem;
+        }
+
+        .setting-info h3 {
+            font-size: 1.02rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .setting-info p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .segmented-control {
+            display: inline-flex;
+            flex-wrap: wrap;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 3px;
+            width: fit-content;
+            max-width: 100%;
+        }
+
+        .seg-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.48rem 0.85rem;
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .seg-btn.active {
+            background: var(--accent-blue);
+            color: #ffffff;
+        }
+
+        .color-picker-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        .color-input-native {
+            width: 46px;
+            height: 36px;
+            padding: 2px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-primary);
+            cursor: pointer;
+        }
+
+        .color-preset-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .color-preset-btn:hover {
+            transform: scale(1.12);
+        }
+
+        .color-hex-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .speed-control-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .speed-header-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .speed-range-input {
+            width: 100%;
+            accent-color: var(--accent-blue);
+            cursor: pointer;
+        }
+
+        .speed-bounds-hint {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+        }
+
+        .site-footer {
+            border-top: 1px solid var(--border-color);
+            padding: 1.8rem clamp(1rem, 5vw, 5rem);
+            text-align: center;
+            font-size: 0.74rem;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .footer-dev-credit {
+            color: var(--text-primary);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+        }
+
+        @media (max-width: 1024px) {
+            .hero-container {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 2.25rem;
+            }
+
+            .cinema-spotlight-stage {
+                max-width: 420px;
+            }
+
+            .editorial-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 1.75rem;
+            }
+
+            .reviews-layout {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 2rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .stats-strip {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 1rem;
+            }
+
+            .cta-group .btn-primary,
+            .cta-group .btn-secondary,
+            .reflection-actions .btn-primary,
+            .reflection-actions .btn-secondary,
+            .settings-top-bar .btn-secondary {
+                width: 100%;
+            }
+
+            .game-prompt-card {
+                transform: translate(-50%, -48%);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="confetti-layer" class="confetti-layer"></div>
+
+    <header class="top-nav">
+        <a href="#" class="brand-logo" data-nav="home">
+            <span class="brand-mark"></span>
+            <span class="brand-name">SAROK</span>
+        </a>
+
+        <nav class="nav-menu" aria-label="Main Navigation">
+            <button class="nav-tab active" data-nav="home">Home</button>
+            <button class="nav-tab" data-nav="games">Games</button>
+            <button class="nav-tab" data-nav="history">History</button>
+            <button class="nav-tab" data-nav="reviews">Reviews</button>
+            <button class="nav-tab" data-nav="settings">Settings</button>
+            <button id="quick-theme-toggle" class="theme-quick-btn" title="Switch Dark / Light Theme">Dark Mode</button>
+        </nav>
+    </header>
+
+    <!-- ================= 1. HOME VIEW ================= -->
+    <section id="view-home" class="view-section jungle-atmosphere">
+        <div class="hero-container">
+            <div class="hero-copy-col">
+                <div class="kicker-row">
+                    <span class="kicker-pill">SDG 6 • Clean Water & Sanitation</span>
+                    <span class="kicker-pill">Community Documentary</span>
+                </div>
+                <h1 class="hero-title">SAROK</h1>
+                <p class="hero-subtitle">“Water scarcity through the eyes of the community.”</p>
+                <p class="hero-summary">
+                    Follow people walking along mountain trails and forest paths with their containers and sarok to reach distant water sources. Every step shows how much time and effort a family spends just to bring water home.
+                </p>
+                <div class="cta-group">
+                    <button class="btn-primary" data-nav="games">Play Water Challenge</button>
+                    <a href="#story-overview" class="btn-secondary">Explore Film & Credits</a>
+                </div>
+            </div>
+
+            <div class="cinema-spotlight-stage">
+                <div class="spotlight-beam-left"></div>
+                <div class="spotlight-beam-right"></div>
+                <div class="cinema-screen-frame">
+                    <div class="cinema-top-bar">
+                        <span>Now Showing • Official Poster</span>
+                        <div class="cinema-bulb-strip" aria-hidden="true">
+                            <span class="cinema-bulb"></span>
+                            <span class="cinema-bulb"></span>
+                            <span class="cinema-bulb"></span>
+                            <span class="cinema-bulb"></span>
+                        </div>
+                    </div>
+                    <img src="1.jpg" alt="SAROK Documentary Poster" class="cinema-poster-img">
+                </div>
+                <div class="cinema-floor-glow"></div>
+            </div>
+        </div>
+
+        <div id="story-overview" class="editorial-band">
+            <div class="editorial-grid">
+                <div>
+                    <span class="section-eyebrow">01 / On The Trail</span>
+                    <h2 class="section-title">WALKING FOR EVERY DROP</h2>
+                </div>
+                <div class="editorial-copy">
+                    <p>
+                        In the poster, villagers carry containers through winding green trails where water is not a turn of the tap away. The documentary stays close to their everyday walk so viewers see what fetching water truly demands from a household.
+                    </p>
+                    <div class="stats-strip">
+                        <div class="stat-block">
+                            <h4>20L+</h4>
+                            <p>Containers hauled back along forest paths</p>
+                        </div>
+                        <div class="stat-block">
+                            <h4 id="stat-speed-label">500ms</h4>
+                            <p>Default catch window before each drop fades</p>
+                        </div>
+                        <div class="stat-block">
+                            <h4>SDG 6</h4>
+                            <p>Clean water and sanitation for every community</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="credits-wrapper">
+            <span class="section-eyebrow">02 / Film Crew</span>
+            <h2 class="section-title">PRODUCTION CREDITS</h2>
+
+            <div class="credits-grid">
+                <div class="credit-tile">
+                    <span class="credit-role">HOST</span>
+                    <p class="credit-person">Maria Kathreena Ann Mirabel</p>
+                </div>
+                <div class="credit-tile">
+                    <span class="credit-role">DIRECTOR</span>
+                    <p class="credit-person">Zaneth Faith Sales</p>
+                </div>
+                <div class="credit-tile">
+                    <span class="credit-role">PRODUCER</span>
+                    <p class="credit-person">Dhanlyn Mae Longasa</p>
+                </div>
+                <div class="credit-tile">
+                    <span class="credit-role">PRODUCTION ASSISTANT</span>
+                    <p class="credit-person">Stephen Mayores</p>
+                </div>
+                <div class="credit-tile">
+                    <span class="credit-role">SCRIPTWRITER</span>
+                    <p class="credit-person">Ricalyn Lasap</p>
+                </div>
+                <div class="credit-tile">
+                    <span class="credit-role">CINEMATOGRAPHERS</span>
+                    <p class="credit-person">Andrea Arevalo, Ophelia Bayos, Chris Angela Amor</p>
+                </div>
+                <div class="credit-tile">
+                    <span class="credit-role">EDITORS</span>
+                    <p class="credit-person">Jimuel Flores & Charles Malate</p>
+                </div>
+                <div class="credit-tile">
+                    <span class="credit-role">RESEARCHER</span>
+                    <p class="credit-person">Franje Shyr Dalma</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 2. GAMES VIEW ================= -->
+    <section id="view-games" class="view-section hidden">
+        <div id="game-active-stage" class="game-shell">
+            <div class="jungle-canopy-rays"></div>
+
+            <div class="game-hud">
+                <div class="hud-metric">
+                    <span class="hud-label">TIME REMAINING</span>
+                    <span id="timer-display" class="hud-number">20.0s</span>
+                </div>
+
+                <div class="bucket-unit">
+                    <div class="bucket-vessel">
+                        <div id="bucket-fill" class="bucket-fill">
+                            <div class="bucket-ripple"></div>
+                        </div>
+                        <div class="bucket-lip"></div>
+                    </div>
+                    <span class="bucket-tag">COMMUNITY BUCKET</span>
+                </div>
+
+                <div class="hud-metric">
+                    <span class="hud-label">WATER COLLECTED</span>
+                    <span id="score-display" class="hud-number">0 / 20</span>
+                </div>
+            </div>
+
+            <div id="game-name-card" class="game-prompt-card">
+                <span class="kicker-pill">Player Registration</span>
+                <h2>ENTER YOUR NAME</h2>
+                <p>Type your name first so your water count and reflection answers can be saved to history.</p>
+                <input type="text" id="player-name-input" class="player-name-input" placeholder="Type your name..." maxlength="40">
+                <div id="name-error-msg" class="input-error"></div>
+                <button id="continue-to-ready-btn" class="btn-primary" style="width: 100%;">Continue</button>
+            </div>
+
+            <div id="ready-confirm-card" class="game-prompt-card hidden">
+                <span class="kicker-pill">Ready Check</span>
+                <h2>ARE YOU READY TO COLLECT SOME RAIN DROPS?</h2>
+                <p>Playing as <strong id="ready-player-label">Player</strong>. Clicking Start opens fullscreen and counts down <strong>3, 2, 1, SAROK!</strong></p>
+                <div class="cta-group" style="justify-content: center;">
+                    <button id="confirm-start-btn" class="btn-primary">Start</button>
+                    <button id="back-to-name-btn" class="btn-secondary">Change Name</button>
+                </div>
+            </div>
+
+            <div id="countdown-overlay" class="countdown-overlay hidden">
+                <div id="countdown-value" class="countdown-number">3</div>
+            </div>
+
+            <div id="raindrop-arena" class="raindrop-arena"></div>
+        </div>
+
+        <div id="post-game-reflection" class="jungle-atmosphere hidden">
+            <div class="reflection-shell">
+                <div id="popcorn-celebration" class="popcorn-celebration hidden">
+                    <div class="popcorn-icon-stage">
+                        <svg class="popcorn-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <circle cx="22" cy="18" r="7" fill="#fef08a" stroke="#eab308" stroke-width="1.5"/>
+                            <circle cx="32" cy="15" r="8" fill="#fef9c3" stroke="#eab308" stroke-width="1.5"/>
+                            <circle cx="42" cy="18" r="7" fill="#fef08a" stroke="#eab308" stroke-width="1.5"/>
+                            <circle cx="27" cy="22" r="6.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+                            <circle cx="37" cy="22" r="6.5" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+                            <path d="M16 24H48L43 56H21L16 24Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                            <path d="M22 24H28L26.5 56H22.5L22 24Z" fill="#ef4444"/>
+                            <path d="M36 24H42L41.5 56H37.5L36 24Z" fill="#ef4444"/>
+                            <rect x="14" y="22" width="36" height="4" rx="2" fill="#e0c078"/>
+                        </svg>
+                    </div>
+                    <div class="popcorn-title">CONGRATS! YOU WON FREE POPCORN!</div>
+                    <p class="popcorn-sub">Enjoy your free popcorn before you dive into the story of SAROK.</p>
+                </div>
+
+                <div id="fail-outcome-box" class="fail-outcome-box hidden">
+                    <div class="fail-outcome-title">MISSION FAILED</div>
+                    <p class="fail-outcome-sub">Better luck next time, no popcorn for you this time.</p>
+                </div>
+
+                <div class="reflection-banner">
+                    <span class="kicker-pill">Before the Story Begins...</span>
+                    <h2 class="reflection-heading">BEFORE THE STORY BEGINS...</h2>
+                    <p class="reflection-quote">“The water you collected in seconds may take someone else hours to obtain.”</p>
+
+                    <div class="collected-summary-box">
+                        <span class="collected-caption">This is the total of water you collected</span>
+                        <span id="total-water-collected" class="collected-total-value">0 / 20 drops</span>
+                    </div>
+                </div>
+
+                <div class="moment-intro">
+                    <h3>A Moment to Reflect</h3>
+                    <p>Before watching, take a moment to think about these questions.</p>
+                </div>
+
+                <form id="reflection-form">
+                    <div class="question-card">
+                        <p class="question-title">1. How far are you willing to walk just to collect water for your daily needs?</p>
+                        <div class="option-list">
+                            <label class="option-item">
+                                <input type="radio" name="q1" value="5–15 minutes" required>
+                                <span>5–15 minutes</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="q1" value="15–30 minutes">
+                                <span>15–30 minutes</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="q1" value="30 minutes to 1 hour">
+                                <span>30 minutes to 1 hour</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="q1" value="1–2 hours">
+                                <span>1–2 hours</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="q1" value="As far as necessary">
+                                <span>As far as necessary</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <p class="question-title">2. What would you do if your faucet or your only source of water suddenly ran dry?</p>
+                        <div class="option-list">
+                            <label class="option-item">
+                                <input type="radio" name="q2" value="Walk to the nearest available water source, no matter how far" required>
+                                <span>Walk to the nearest available water source, no matter how far</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="q2" value="Ask neighbors or nearby communities for help">
+                                <span>Ask neighbors or nearby communities for help</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="q2" value="Buy water from available suppliers">
+                                <span>Buy water from available suppliers</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="q2" value="Wait until the water supply returns">
+                                <span>Wait until the water supply returns</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="q2" value="Find another way to secure water for my household">
+                                <span>Find another way to secure water for my household</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <p class="question-title">3. How important is access to clean and safe water in your everyday life?</p>
+                        <div class="option-list">
+                            <label class="option-item">
+                                <input type="radio" name="q3" value="Extremely important" required>
+                                <span>Extremely important</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="q3" value="Very important">
+                                <span>Very important</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="q3" value="Somewhat important">
+                                <span>Somewhat important</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="radio" name="q3" value="I have never really thought about it">
+                                <span>I have never really thought about it</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="reflection-actions">
+                        <button type="submit" class="btn-primary">Save to History & View Documentary</button>
+                        <button type="button" id="play-again-reflection-btn" class="btn-secondary">Play Again</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 3. HISTORY VIEW (NAVBAR TAB) ================= -->
+    <section id="view-history" class="view-section jungle-atmosphere hidden">
+        <div class="page-container">
+            <div class="history-header-row">
+                <div>
+                    <span class="section-eyebrow">Previous Players & Game Results</span>
+                    <h2 class="section-title">PLAYER HISTORY</h2>
+                </div>
+                <button type="button" id="clear-history-btn" class="btn-secondary" style="padding: 0.65rem 1.2rem; font-size: 0.8rem;">Clear History</button>
+            </div>
+
+            <div id="history-list" class="history-list"></div>
+        </div>
+    </section>
+
+    <!-- ================= 4. REVIEWS VIEW (BLANK BY DEFAULT + DELETABLE) ================= -->
+    <section id="view-reviews" class="view-section hidden">
+        <div class="page-container">
+            <span class="section-eyebrow">Viewer Notes</span>
+            <h2 class="section-title">DOCUMENTARY REVIEWS</h2>
+
+            <div class="reviews-layout">
+                <div id="review-list" class="review-list">
+                    <div id="review-empty-state" class="review-empty-state">
+                        No reviews yet. Share what stood out to you after seeing the SAROK poster and story.
+                    </div>
+                </div>
+
+                <div class="review-form-box">
+                    <h3>LEAVE A REVIEW</h3>
+                    <form id="review-form">
+                        <div class="form-group">
+                            <label for="rev-name">Your Name</label>
+                            <input type="text" id="rev-name" class="form-control" placeholder="e.g., Sofia Reyes" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rev-role">Role or Affiliation</label>
+                            <input type="text" id="rev-role" class="form-control" placeholder="e.g., Viewer, Student, Neighbor">
+                        </div>
+                        <div class="form-group">
+                            <label for="rev-rating">Rating</label>
+                            <select id="rev-rating" class="form-control">
+                                <option value="★★★★★">★★★★★ (5/5)</option>
+                                <option value="★★★★☆">★★★★☆ (4/5)</option>
+                                <option value="★★★☆☆">★★★☆☆ (3/5)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="rev-comment">Your Thoughts</label>
+                            <textarea id="rev-comment" rows="4" class="form-control" placeholder="Write your review here..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary" style="width: 100%;">Submit Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 5. SETTINGS VIEW ================= -->
+    <section id="view-settings" class="view-section hidden">
+        <div class="page-container">
+            <div class="settings-top-bar">
+                <div>
+                    <span class="section-eyebrow">Display & Game Controls</span>
+                    <h2 class="section-title">SYSTEM SETTINGS</h2>
+                </div>
+                <button type="button" id="reset-defaults-btn" class="btn-secondary" style="padding: 0.65rem 1.25rem; font-size: 0.8rem;">Reset Defaults</button>
+            </div>
+
+            <div class="settings-grid">
+                <div class="setting-card">
+                    <div class="setting-info">
+                        <h3>Appearance Mode</h3>
+                        <p>Switch between deep blue Dark Mode and clean white Light Mode.</p>
+                    </div>
+                    <div class="segmented-control" id="theme-control">
+                        <button class="seg-btn active" data-theme-choice="dark">Blue Dark Mode</button>
+                        <button class="seg-btn" data-theme-choice="light">White Light Mode</button>
+                    </div>
+                </div>
+
+                <div class="setting-card">
+                    <div class="setting-info">
+                        <h3>Custom UI Color</h3>
+                        <p>Pick any custom color to personalize buttons, highlights, and water accents.</p>
+                    </div>
+                    <div class="color-picker-row">
+                        <input type="color" id="custom-ui-color" class="color-input-native" value="#2589bd" aria-label="Custom UI Color">
+                        <button type="button" class="color-preset-btn" data-color="#2589bd" style="background:#2589bd" title="Water Blue"></button>
+                        <button type="button" class="color-preset-btn" data-color="#10b981" style="background:#10b981" title="Forest Emerald"></button>
+                        <button type="button" class="color-preset-btn" data-color="#f59e0b" style="background:#f59e0b" title="Warm Amber"></button>
+                        <button type="button" class="color-preset-btn" data-color="#ec4899" style="background:#ec4899" title="Rose Magenta"></button>
+                        <span id="ui-color-hex" class="color-hex-label">#2589BD</span>
+                    </div>
+                </div>
+
+                <div class="setting-card">
+                    <div class="setting-info">
+                        <h3>Water Droplet Speed</h3>
+                        <p>Adjust how long each water droplet stays visible before disappearing. Default is 500ms (50ms to 5000ms).</p>
+                    </div>
+                    <div class="speed-control-box">
+                        <div class="speed-header-line">
+                            <span>Droplet Duration</span>
+                            <span id="droplet-speed-value">500ms</span>
+                        </div>
+                        <input type="range" id="droplet-speed-range" class="speed-range-input" min="50" max="5000" step="50" value="500">
+                        <div class="speed-bounds-hint">
+                            <span>50ms (Fast)</span>
+                            <span>500ms (Default)</span>
+                            <span>5000ms (Slow)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setting-card">
+                    <div class="setting-info">
+                        <h3>Water Splash Audio</h3>
+                        <p>Turn water drop sound effects on or off during the game.</p>
+                    </div>
+                    <div class="segmented-control" id="sound-control">
+                        <button class="seg-btn active" data-sound-choice="on">Sound On</button>
+                        <button class="seg-btn" data-sound-choice="off">Muted</button>
+                    </div>
+                </div>
+
+                <div class="setting-card">
+                    <div class="setting-info">
+                        <h3>Raindrop Target Size</h3>
+                        <p>Choose standard or larger raindrop targets for easier tapping.</p>
+                    </div>
+                    <div class="segmented-control" id="size-control">
+                        <button class="seg-btn active" data-size-choice="46">Standard (46px)</button>
+                        <button class="seg-btn" data-size-choice="58">Large (58px)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <span>SAROK DOCUMENTARY • WATER SCARCITY THROUGH THE EYES OF THE COMMUNITY</span>
+        <span class="footer-dev-credit">Website developed by Ryan Philipp Puerto</span>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            getDocs,
+            deleteDoc,
+            doc,
+            query,
+            orderBy
+        } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: 'YOUR_API_KEY',
+            authDomain: 'YOUR_PROJECT.firebaseapp.com',
+            projectId: 'YOUR_PROJECT_ID',
+            storageBucket: 'YOUR_PROJECT.appspot.com',
+            messagingSenderId: 'YOUR_SENDER_ID',
+            appId: 'YOUR_APP_ID'
+        };
+
+        let db = null;
+        let firestoreReady = false;
+
+        try {
+            const hasRealConfig =
+                firebaseConfig.apiKey &&
+                !firebaseConfig.apiKey.startsWith('YOUR_') &&
+                firebaseConfig.projectId &&
+                !firebaseConfig.projectId.startsWith('YOUR_');
+
+            if (hasRealConfig) {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                firestoreReady = true;
+            }
+        } catch (err) {
+            firestoreReady = false;
+        }
+
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const navTriggers = document.querySelectorAll('[data-nav]');
+        const views = {
+            home: document.getElementById('view-home'),
+            games: document.getElementById('view-games'),
+            history: document.getElementById('view-history'),
+            reviews: document.getElementById('view-reviews'),
+            settings: document.getElementById('view-settings')
+        };
+
+        function switchView(targetName) {
+            if (!views[targetName]) return;
+
+            if (targetName !== 'games') {
+                resetGameStateToNameStep();
+            }
+
+            if (targetName === 'history') {
+                loadHistory();
+            }
+
+            if (targetName === 'reviews') {
+                loadReviews();
+            }
+
+            Object.keys(views).forEach(key => {
+                views[key].classList.toggle('hidden', key !== targetName);
+            });
+
+            navTabs.forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.nav === targetName);
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        navTriggers.forEach(trigger => {
+            trigger.addEventListener('click', (e) => {
+                e.preventDefault();
+                switchView(trigger.dataset.nav);
+            });
+        });
+
+        const htmlRoot = document.documentElement;
+        const quickThemeBtn = document.getElementById('quick-theme-toggle');
+        const themeBtns = document.querySelectorAll('[data-theme-choice]');
+        const soundBtns = document.querySelectorAll('[data-sound-choice]');
+        const sizeBtns = document.querySelectorAll('[data-size-choice]');
+
+        const customUiColorInput = document.getElementById('custom-ui-color');
+        const colorPresetBtns = document.querySelectorAll('.color-preset-btn');
+        const uiColorHexLabel = document.getElementById('ui-color-hex');
+
+        const dropletSpeedRange = document.getElementById('droplet-speed-range');
+        const dropletSpeedValue = document.getElementById('droplet-speed-value');
+        const statSpeedLabel = document.getElementById('stat-speed-label');
+        const resetDefaultsBtn = document.getElementById('reset-defaults-btn');
+
+        const DEFAULT_UI_COLOR = '#2589bd';
+        const DEFAULT_DROPLET_MS = 500;
+        const DEFAULT_DROP_SIZE = 46;
+
+        let soundEnabled = true;
+        let dropSizePx = DEFAULT_DROP_SIZE;
+        let dropLifespanMs = DEFAULT_DROPLET_MS;
+
+        function hexToRgb(hex) {
+            const clean = hex.replace('#', '');
+            if (clean.length !== 6) return { r: 37, g: 137, b: 189 };
+            return {
+                r: parseInt(clean.slice(0, 2), 16),
+                g: parseInt(clean.slice(2, 4), 16),
+                b: parseInt(clean.slice(4, 6), 16)
+            };
+        }
+
+        function lightenHex(hex, factor = 0.32) {
+            const { r, g, b } = hexToRgb(hex);
+            const lr = Math.min(255, Math.round(r + (255 - r) * factor));
+            const lg = Math.min(255, Math.round(g + (255 - g) * factor));
+            const lb = Math.min(255, Math.round(b + (255 - b) * factor));
+            return `#${[lr, lg, lb].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+        }
+
+        function applyCustomUiColor(hex) {
+            const bright = lightenHex(hex, 0.35);
+            htmlRoot.style.setProperty('--accent-blue', hex);
+            htmlRoot.style.setProperty('--accent-blue-bright', bright);
+            customUiColorInput.value = hex;
+            uiColorHexLabel.textContent = hex.toUpperCase();
+        }
+
+        customUiColorInput.addEventListener('input', (e) => {
+            applyCustomUiColor(e.target.value);
+        });
+
+        colorPresetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyCustomUiColor(btn.dataset.color);
+            });
+        });
+
+        function applyDropletSpeed(msVal) {
+            const raw = parseInt(msVal, 10);
+            const clamped = Number.isNaN(raw) ? DEFAULT_DROPLET_MS : Math.min(5000, Math.max(50, raw));
+            dropLifespanMs = clamped;
+            dropletSpeedRange.value = String(clamped);
+            dropletSpeedValue.textContent = `${clamped}ms`;
+            if (statSpeedLabel) {
+                statSpeedLabel.textContent = `${clamped}ms`;
+            }
+        }
+
+        dropletSpeedRange.addEventListener('input', (e) => {
+            applyDropletSpeed(e.target.value);
+        });
+
+        function applyTheme(mode) {
+            htmlRoot.setAttribute('data-theme', mode);
+            quickThemeBtn.textContent = mode === 'dark' ? 'Dark Mode' : 'Light Mode';
+            themeBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.themeChoice === mode);
+            });
+        }
+
+        function applyDropSize(sizeVal) {
+            dropSizePx = parseInt(sizeVal, 10) || DEFAULT_DROP_SIZE;
+            sizeBtns.forEach(b => {
+                b.classList.toggle('active', parseInt(b.dataset.sizeChoice, 10) === dropSizePx);
+            });
+        }
+
+        function applySoundState(enabled) {
+            soundEnabled = Boolean(enabled);
+            soundBtns.forEach(b => {
+                b.classList.toggle('active', (b.dataset.soundChoice === 'on') === soundEnabled);
+            });
+        }
+
+        resetDefaultsBtn.addEventListener('click', () => {
+            applyTheme('dark');
+            applyCustomUiColor(DEFAULT_UI_COLOR);
+            applyDropletSpeed(DEFAULT_DROPLET_MS);
+            applySoundState(true);
+            applyDropSize(DEFAULT_DROP_SIZE);
+        });
+
+        quickThemeBtn.addEventListener('click', () => {
+            const current = htmlRoot.getAttribute('data-theme');
+            applyTheme(current === 'dark' ? 'light' : 'dark');
+        });
+
+        themeBtns.forEach(btn => {
+            btn.addEventListener('click', () => applyTheme(btn.dataset.themeChoice));
+        });
+
+        soundBtns.forEach(btn => {
+            btn.addEventListener('click', () => applySoundState(btn.dataset.soundChoice === 'on'));
+        });
+
+        sizeBtns.forEach(btn => {
+            btn.addEventListener('click', () => applyDropSize(btn.dataset.sizeChoice));
+        });
+
+        function playDropSound() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.09);
+                gain.gain.setValueAtTime(0.14, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.1);
+            } catch (err) {}
+        }
+
+        const confettiLayer = document.getElementById('confetti-layer');
+
+        function launchConfettiBurst() {
+            confettiLayer.innerHTML = '';
+            const colors = ['#4cc9f0', '#e0c078', '#38bdf8', '#4ade80', '#ef4444', '#ffffff'];
+            const count = 85;
+
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                const leftPct = Math.random() * 100;
+                const driftX = (Math.random() - 0.5) * 220;
+                const duration = (Math.random() * 1.6 + 2.4).toFixed(2);
+                const delay = (Math.random() * 0.65).toFixed(2);
+                const color = colors[i % colors.length];
+
+                piece.style.left = `${leftPct}vw`;
+                piece.style.backgroundColor = color;
+                piece.style.setProperty('--drift-x', `${driftX}px`);
+                piece.style.setProperty('--fall-duration', `${duration}s`);
+                piece.style.setProperty('--fall-delay', `${delay}s`);
+
+                if (i % 3 === 0) {
+                    piece.style.width = '8px';
+                    piece.style.height = '8px';
+                    piece.style.borderRadius = '50%';
+                }
+
+                confettiLayer.appendChild(piece);
+            }
+
+            setTimeout(() => {
+                confettiLayer.innerHTML = '';
+            }, 4500);
+        }
+
+        const arena = document.getElementById('raindrop-arena');
+        const gameActiveStage = document.getElementById('game-active-stage');
+        const postGameReflection = document.getElementById('post-game-reflection');
+
+        const gameNameCard = document.getElementById('game-name-card');
+        const playerNameInput = document.getElementById('player-name-input');
+        const nameErrorMsg = document.getElementById('name-error-msg');
+        const continueToReadyBtn = document.getElementById('continue-to-ready-btn');
+
+        const readyConfirmCard = document.getElementById('ready-confirm-card');
+        const readyPlayerLabel = document.getElementById('ready-player-label');
+        const confirmStartBtn = document.getElementById('confirm-start-btn');
+        const backToNameBtn = document.getElementById('back-to-name-btn');
+
+        const countdownOverlay = document.getElementById('countdown-overlay');
+        const countdownValue = document.getElementById('countdown-value');
+
+        const popcornCelebration = document.getElementById('popcorn-celebration');
+        const failOutcomeBox = document.getElementById('fail-outcome-box');
+        const totalWaterCollectedEl = document.getElementById('total-water-collected');
+        const playAgainReflectionBtn = document.getElementById('play-again-reflection-btn');
+        const reflectionForm = document.getElementById('reflection-form');
+
+        const historyListEl = document.getElementById('history-list');
+        const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+        const timerDisplay = document.getElementById('timer-display');
+        const scoreDisplay = document.getElementById('score-display');
+        const bucketFill = document.getElementById('bucket-fill');
+
+        const TARGET_DROPS = 20;
+        const GAME_SECONDS = 20.0;
+        const HISTORY_STORAGE_KEY = 'sarok_player_history_v1';
+        const REVIEWS_STORAGE_KEY = 'sarok_documentary_reviews_v1';
+
+        let currentPlayerName = '';
+        let score = 0;
+        let timeLeft = GAME_SECONDS;
+        let isPlaying = false;
+        let wonPopcorn = false;
+        let timerInterval = null;
+        let spawnTimeout = null;
+        let countdownTimeouts = [];
+        let sessionHistory = [];
+        let savedReviews = [];
+
+        function saveLocalHistory() {
+            try {
+                localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(sessionHistory));
+            } catch (e) {}
+        }
+
+        async function loadHistory() {
+            if (firestoreReady && db) {
+                try {
+                    const q = query(collection(db, 'history'), orderBy('createdAt', 'desc'));
+                    const snap = await getDocs(q);
+                    sessionHistory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    saveLocalHistory();
+                    renderHistory();
+                    return;
+                } catch (err) {}
+            }
+
+            try {
+                const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+                sessionHistory = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                sessionHistory = [];
+            }
+            renderHistory();
+        }
+
+        async function addHistoryEntry(entry) {
+            if (firestoreReady && db) {
+                try {
+                    const payload = { ...entry, createdAt: Date.now() };
+                    const ref = await addDoc(collection(db, 'history'), payload);
+                    sessionHistory.unshift({ id: ref.id, ...payload });
+                    saveLocalHistory();
+                    renderHistory();
+                    return;
+                } catch (err) {}
+            }
+
+            sessionHistory.unshift({ ...entry, createdAt: Date.now() });
+            saveLocalHistory();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            historyListEl.innerHTML = '';
+
+            if (!sessionHistory.length) {
+                const empty = document.createElement('div');
+                empty.className = 'history-empty';
+                empty.textContent = 'No players recorded yet. Play the challenge and answer the reflection questions to view results here.';
+                historyListEl.appendChild(empty);
+                return;
+            }
+
+            sessionHistory.forEach((item, idx) => {
+                const card = document.createElement('article');
+                card.className = 'history-entry-card';
+
+                const topRow = document.createElement('div');
+                topRow.className = 'history-entry-top';
+
+                const leftInfo = document.createElement('div');
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'history-player-name';
+                nameSpan.textContent = `#${sessionHistory.length - idx} • ${item.playerName}`;
+                leftInfo.appendChild(nameSpan);
+
+                const statusTag = document.createElement('span');
+                statusTag.className = `history-status-tag ${item.wonPopcorn ? 'won' : 'failed'}`;
+                statusTag.textContent = item.wonPopcorn ? '• Won Free Popcorn' : '• Mission Failed (No Popcorn)';
+                leftInfo.appendChild(statusTag);
+
+                const dateSpan = document.createElement('div');
+                dateSpan.className = 'history-meta-date';
+                dateSpan.textContent = item.timestamp;
+                leftInfo.appendChild(dateSpan);
+
+                const badge = document.createElement('div');
+                badge.className = 'history-points-badge';
+                badge.textContent = `${item.points} / ${TARGET_DROPS} pts`;
+
+                topRow.appendChild(leftInfo);
+                topRow.appendChild(badge);
+
+                const answersBox = document.createElement('div');
+                answersBox.className = 'history-answers-grid';
+
+                const q1Line = document.createElement('p');
+                q1Line.innerHTML = `<strong>Q1 (Walk distance):</strong> ${escapeText(item.q1)}`;
+
+                const q2Line = document.createElement('p');
+                q2Line.innerHTML = `<strong>Q2 (If water ran dry):</strong> ${escapeText(item.q2)}`;
+
+                const q3Line = document.createElement('p');
+                q3Line.innerHTML = `<strong>Q3 (Importance of clean water):</strong> ${escapeText(item.q3)}`;
+
+                answersBox.appendChild(q1Line);
+                answersBox.appendChild(q2Line);
+                answersBox.appendChild(q3Line);
+
+                card.appendChild(topRow);
+                card.appendChild(answersBox);
+                historyListEl.appendChild(card);
+            });
+        }
+
+        function escapeText(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
+        clearHistoryBtn.addEventListener('click', async () => {
+            if (firestoreReady && db) {
+                try {
+                    const snap = await getDocs(collection(db, 'history'));
+                    await Promise.all(snap.docs.map(d => deleteDoc(doc(db, 'history', d.id))));
+                } catch (err) {}
+            }
+            sessionHistory = [];
+            saveLocalHistory();
+            renderHistory();
+        });
+
+        function clearCountdownTimers() {
+            countdownTimeouts.forEach(id => clearTimeout(id));
+            countdownTimeouts = [];
+        }
+
+        function stopGameCleanup() {
+            isPlaying = false;
+            clearInterval(timerInterval);
+            clearTimeout(spawnTimeout);
+            clearCountdownTimers();
+            arena.innerHTML = '';
+        }
+
+        function exitGameFullscreenIfAny() {
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+        }
+
+        function resetGameStateToNameStep() {
+            stopGameCleanup();
+            exitGameFullscreenIfAny();
+            score = 0;
+            timeLeft = GAME_SECONDS;
+            wonPopcorn = false;
+            scoreDisplay.textContent = `0 / ${TARGET_DROPS}`;
+            timerDisplay.textContent = `${GAME_SECONDS.toFixed(1)}s`;
+            bucketFill.style.height = '0%';
+            countdownOverlay.classList.add('hidden');
+            readyConfirmCard.classList.add('hidden');
+            postGameReflection.classList.add('hidden');
+            popcornCelebration.classList.add('hidden');
+            failOutcomeBox.classList.add('hidden');
+            gameActiveStage.classList.remove('hidden');
+            gameNameCard.classList.remove('hidden');
+            nameErrorMsg.textContent = '';
+        }
+
+        async function enterStageFullscreen() {
+            try {
+                if (gameActiveStage.requestFullscreen) {
+                    await gameActiveStage.requestFullscreen();
+                } else if (gameActiveStage.webkitRequestFullscreen) {
+                    await gameActiveStage.webkitRequestFullscreen();
+                }
+            } catch (err) {}
+        }
+
+        function beginCountdownThenGame() {
+            stopGameCleanup();
+            score = 0;
+            timeLeft = GAME_SECONDS;
+            wonPopcorn = false;
+            scoreDisplay.textContent = `0 / ${TARGET_DROPS}`;
+            timerDisplay.textContent = `${GAME_SECONDS.toFixed(1)}s`;
+            bucketFill.style.height = '0%';
+
+            readyConfirmCard.classList.add('hidden');
+            gameNameCard.classList.add('hidden');
+            postGameReflection.classList.add('hidden');
+            popcornCelebration.classList.add('hidden');
+            failOutcomeBox.classList.add('hidden');
+            gameActiveStage.classList.remove('hidden');
+            countdownOverlay.classList.remove('hidden');
+
+            const steps = [
+                { text: '3', isSarok: false, delay: 0 },
+                { text: '2', isSarok: false, delay: 750 },
+                { text: '1', isSarok: false, delay: 1500 },
+                { text: 'SAROK', isSarok: true, delay: 2250 }
+            ];
+
+            steps.forEach(step => {
+                const tId = setTimeout(() => {
+                    countdownValue.textContent = step.text;
+                    countdownValue.classList.toggle('sarok-call', step.isSarok);
+                    countdownValue.style.animation = 'none';
+                    void countdownValue.offsetWidth;
+                    countdownValue.style.animation = 'countPop 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
+                }, step.delay);
+                countdownTimeouts.push(tId);
+            });
+
+            const startId = setTimeout(() => {
+                countdownOverlay.classList.add('hidden');
+                runActiveRaindropRound();
+            }, 2950);
+            countdownTimeouts.push(startId);
+        }
+
+        function runActiveRaindropRound() {
+            isPlaying = true;
+            timeLeft = GAME_SECONDS;
+            timerDisplay.textContent = `${GAME_SECONDS.toFixed(1)}s`;
+
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    timerDisplay.textContent = '0.0s';
+                    wonPopcorn = score >= TARGET_DROPS;
+                    showAfterGameReflection();
+                } else {
+                    timerDisplay.textContent = `${timeLeft.toFixed(1)}s`;
+                }
+            }, 100);
+
+            scheduleDrop();
+        }
+
+        function scheduleDrop() {
+            if (!isPlaying) return;
+            spawnDrop();
+            const delay = Math.random() * 260 + 180;
+            spawnTimeout = setTimeout(scheduleDrop, delay);
+        }
+
+        function spawnDrop() {
+            if (!isPlaying) return;
+
+            const drop = document.createElement('button');
+            drop.className = 'raindrop-target';
+            drop.style.width = `${dropSizePx}px`;
+            drop.style.height = `${dropSizePx}px`;
+            drop.setAttribute('aria-label', 'Catch water drop');
+
+            const rect = arena.getBoundingClientRect();
+            const pad = Math.max(18, dropSizePx * 0.6);
+            const maxX = Math.max(40, rect.width - dropSizePx - pad);
+            const maxY = Math.max(40, rect.height - dropSizePx - pad);
+
+            const posX = Math.max(pad, Math.floor(Math.random() * maxX));
+            const posY = Math.max(pad, Math.floor(Math.random() * maxY));
+
+            drop.style.left = `${posX}px`;
+            drop.style.top = `${posY}px`;
+
+            let caught = false;
+
+            const vanishTimer = setTimeout(() => {
+                if (!caught && drop.parentNode) {
+                    drop.classList.add('fade-drop');
+                    setTimeout(() => drop.remove(), 80);
+                }
+            }, dropLifespanMs);
+
+            drop.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                if (caught || !isPlaying) return;
+                caught = true;
+                clearTimeout(vanishTimer);
+
+                playDropSound();
+                createWaterBurst(posX + dropSizePx / 2, posY + dropSizePx / 2);
+                drop.remove();
+                recordCatch();
+            });
+
+            arena.appendChild(drop);
+        }
+
+        function createWaterBurst(x, y) {
+            const burst = document.createElement('div');
+            burst.className = 'water-burst';
+            burst.style.left = `${x}px`;
+            burst.style.top = `${y}px`;
+            arena.appendChild(burst);
+            setTimeout(() => burst.remove(), 400);
+        }
+
+        function recordCatch() {
+            score++;
+            scoreDisplay.textContent = `${score} / ${TARGET_DROPS}`;
+
+            const pct = Math.min((score / TARGET_DROPS) * 100, 100);
+            bucketFill.style.height = `${pct}%`;
+
+            const vessel = bucketFill.parentElement;
+            vessel.classList.remove('bucket-bump');
+            void vessel.offsetWidth;
+            vessel.classList.add('bucket-bump');
+        }
+
+        function showAfterGameReflection() {
+            stopGameCleanup();
+            exitGameFullscreenIfAny();
+
+            const label = score === 1 ? 'drop' : 'drops';
+            totalWaterCollectedEl.textContent = `${score} / ${TARGET_DROPS} ${label}`;
+
+            reflectionForm.reset();
+
+            if (wonPopcorn) {
+                popcornCelebration.classList.remove('hidden');
+                failOutcomeBox.classList.add('hidden');
+                launchConfettiBurst();
+            } else {
+                popcornCelebration.classList.add('hidden');
+                failOutcomeBox.classList.remove('hidden');
+            }
+
+            gameActiveStage.classList.add('hidden');
+            postGameReflection.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        continueToReadyBtn.addEventListener('click', () => {
+            const entered = playerNameInput.value.trim();
+            if (!entered) {
+                nameErrorMsg.textContent = 'Please enter your name to continue.';
+                playerNameInput.focus();
+                return;
+            }
+            nameErrorMsg.textContent = '';
+            currentPlayerName = entered;
+            readyPlayerLabel.textContent = currentPlayerName;
+            gameNameCard.classList.add('hidden');
+            readyConfirmCard.classList.remove('hidden');
+        });
+
+        playerNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                continueToReadyBtn.click();
+            }
+        });
+
+        backToNameBtn.addEventListener('click', () => {
+            readyConfirmCard.classList.add('hidden');
+            gameNameCard.classList.remove('hidden');
+        });
+
+        confirmStartBtn.addEventListener('click', async () => {
+            await enterStageFullscreen();
+            beginCountdownThenGame();
+        });
+
+        playAgainReflectionBtn.addEventListener('click', async () => {
+            await enterStageFullscreen();
+            beginCountdownThenGame();
+        });
+
+        reflectionForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const q1Val = reflectionForm.querySelector('input[name="q1"]:checked')?.value || '';
+            const q2Val = reflectionForm.querySelector('input[name="q2"]:checked')?.value || '';
+            const q3Val = reflectionForm.querySelector('input[name="q3"]:checked')?.value || '';
+
+            const entry = {
+                playerName: currentPlayerName || 'Anonymous Player',
+                points: score,
+                wonPopcorn: wonPopcorn,
+                q1: q1Val,
+                q2: q2Val,
+                q3: q3Val,
+                timestamp: new Date().toLocaleString()
+            };
+
+            await addHistoryEntry(entry);
+            switchView('history');
+        });
+
+        const reviewForm = document.getElementById('review-form');
+        const reviewList = document.getElementById('review-list');
+
+        function saveLocalReviews() {
+            try {
+                localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(savedReviews));
+            } catch (e) {}
+        }
+
+        async function loadReviews() {
+            if (firestoreReady && db) {
+                try {
+                    const q = query(collection(db, 'reviews'), orderBy('createdAt', 'desc'));
+                    const snap = await getDocs(q);
+                    savedReviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    saveLocalReviews();
+                    renderReviews();
+                    return;
+                } catch (err) {}
+            }
+
+            try {
+                const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
+                savedReviews = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                savedReviews = [];
+            }
+            renderReviews();
+        }
+
+        async function deleteReviewItem(revId) {
+            if (firestoreReady && db && revId) {
+                try {
+                    await deleteDoc(doc(db, 'reviews', revId));
+                } catch (err) {}
+            }
+            savedReviews = savedReviews.filter(item => item.id !== revId);
+            saveLocalReviews();
+            renderReviews();
+        }
+
+        function renderReviews() {
+            reviewList.innerHTML = '';
+
+            if (!savedReviews.length) {
+                const empty = document.createElement('div');
+                empty.className = 'review-empty-state';
+                empty.textContent = 'No reviews yet. Share what stood out to you after seeing the SAROK poster and story.';
+                reviewList.appendChild(empty);
+                return;
+            }
+
+            savedReviews.forEach((rev) => {
+                const card = document.createElement('article');
+                card.className = 'review-card';
+
+                const header = document.createElement('div');
+                header.className = 'review-header';
+
+                const authorBox = document.createElement('div');
+                const nameEl = document.createElement('div');
+                nameEl.className = 'reviewer-name';
+                nameEl.textContent = rev.name;
+
+                const roleEl = document.createElement('div');
+                roleEl.className = 'reviewer-role';
+                roleEl.textContent = rev.role;
+
+                authorBox.appendChild(nameEl);
+                authorBox.appendChild(roleEl);
+
+                const rightBox = document.createElement('div');
+                rightBox.className = 'review-header-right';
+
+                const starsEl = document.createElement('div');
+                starsEl.className = 'review-stars';
+                starsEl.textContent = rev.rating;
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'delete-review-btn';
+                delBtn.textContent = 'Delete';
+                delBtn.setAttribute('aria-label', `Delete review by ${rev.name}`);
+                delBtn.addEventListener('click', () => deleteReviewItem(rev.id));
+
+                rightBox.appendChild(starsEl);
+                rightBox.appendChild(delBtn);
+
+                header.appendChild(authorBox);
+                header.appendChild(rightBox);
+
+                const commentEl = document.createElement('p');
+                commentEl.className = 'review-text';
+                commentEl.textContent = `“${rev.comment}”`;
+
+                card.appendChild(header);
+                card.appendChild(commentEl);
+                reviewList.appendChild(card);
+            });
+        }
+
+        reviewForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('rev-name').value.trim();
+            const role = document.getElementById('rev-role').value.trim() || 'Viewer';
+            const rating = document.getElementById('rev-rating').value;
+            const comment = document.getElementById('rev-comment').value.trim();
+
+            if (!name || !comment) return;
+
+            const newRev = {
+                name,
+                role,
+                rating,
+                comment,
+                createdAt: Date.now()
+            };
+
+            if (firestoreReady && db) {
+                try {
+                    const ref = await addDoc(collection(db, 'reviews'), newRev);
+                    savedReviews.unshift({ id: ref.id, ...newRev });
+                    saveLocalReviews();
+                    renderReviews();
+                    reviewForm.reset();
+                    return;
+                } catch (err) {}
+            }
+
+            savedReviews.unshift({
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                ...newRev
+            });
+
+            saveLocalReviews();
+            renderReviews();
+            reviewForm.reset();
+        });
+
+        applyCustomUiColor(DEFAULT_UI_COLOR);
+        applyDropletSpeed(DEFAULT_DROPLET_MS);
+        loadHistory();
+        loadReviews();
+    </script>
+</body>
+</html>
