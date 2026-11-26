@@ -2048,7 +2048,8 @@
     </footer>
 
     <script type="module">
-        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
         import {
             getFirestore,
             collection,
@@ -2057,26 +2058,27 @@
             deleteDoc,
             doc,
             query,
-            orderBy
-        } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+            orderBy,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-        // PALITAN ITO NG SARILI MONG FIREBASE CONFIG MULA SA FIREBASE CONSOLE
         const firebaseConfig = {
-            apiKey: "YOUR_API_KEY",
-            authDomain: "YOUR_PROJECT.firebaseapp.com",
-            projectId: "YOUR_PROJECT_ID",
-            storageBucket: "YOUR_PROJECT.appspot.com",
-            messagingSenderId: "YOUR_SENDER_ID",
-            appId: "YOUR_APP_ID"
+            apiKey: "AIzaSyDA_i_xOYzj2lJlM1KPPJP7nV8viI28kw4",
+            authDomain: "sarok-3fa0f.firebaseapp.com",
+            projectId: "sarok-3fa0f",
+            storageBucket: "sarok-3fa0f.firebasestorage.app",
+            messagingSenderId: "89169514136",
+            appId: "1:89169514136:web:32323710b85a6ee14c4aed",
+            measurementId: "G-58NWS49GBH"
         };
 
         let db = null;
         let firestoreReady = false;
-        let lastCloudMessage = 'Local Storage mode (palitan ang firebaseConfig placeholders ng sarili mong Firebase project keys).';
+        let lastCloudMessage = "Connecting to Cloud Firestore (sarok-3fa0f)...";
         let lastCloudIsOk = false;
 
-        const historyCloudStatusEl = document.getElementById('history-cloud-status');
-        const reviewsCloudStatusEl = document.getElementById('reviews-cloud-status');
+        const historyCloudStatusEl = document.getElementById("history-cloud-status");
+        const reviewsCloudStatusEl = document.getElementById("reviews-cloud-status");
 
         function updateCloudStatusUI(message, isOk) {
             lastCloudMessage = message;
@@ -2085,94 +2087,89 @@
             [historyCloudStatusEl, reviewsCloudStatusEl].forEach(el => {
                 if (!el) return;
                 el.textContent = message;
-                el.classList.toggle('cloud-ok', isOk);
-                el.classList.toggle('cloud-warn', !isOk);
+                el.classList.toggle("cloud-ok", isOk);
+                el.classList.toggle("cloud-warn", !isOk);
             });
         }
 
         try {
-            const hasRealConfig =
-                firebaseConfig.apiKey &&
-                !firebaseConfig.apiKey.startsWith('YOUR_') &&
-                firebaseConfig.projectId &&
-                !firebaseConfig.projectId.startsWith('YOUR_');
-
-            if (hasRealConfig) {
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                firestoreReady = true;
-                updateCloudStatusUI(`Cloud Firestore connected (${firebaseConfig.projectId}).`, true);
-            } else {
-                updateCloudStatusUI(lastCloudMessage, false);
+            const app = initializeApp(firebaseConfig);
+            if (typeof window !== "undefined" && location.protocol.startsWith("http")) {
+                try {
+                    getAnalytics(app);
+                } catch (analyticsErr) {}
             }
+            db = getFirestore(app);
+            firestoreReady = true;
+            updateCloudStatusUI(`Cloud Firestore connected (${firebaseConfig.projectId}) — shared across all devices.`, true);
         } catch (err) {
             firestoreReady = false;
-            console.error('Firebase init error:', err);
-            updateCloudStatusUI(`Firebase init failed (${err.message || err}). Using Local Storage fallback.`, false);
+            console.error("Firebase init error:", err);
+            updateCloudStatusUI(`Firebase init error (${err.code || err.message || err}). Using Local Storage fallback.`, false);
         }
 
-        const navTabs = document.querySelectorAll('.nav-tab');
-        const navTriggers = document.querySelectorAll('[data-nav]');
+        const navTabs = document.querySelectorAll(".nav-tab");
+        const navTriggers = document.querySelectorAll("[data-nav]");
         const views = {
-            home: document.getElementById('view-home'),
-            games: document.getElementById('view-games'),
-            history: document.getElementById('view-history'),
-            reviews: document.getElementById('view-reviews'),
-            settings: document.getElementById('view-settings')
+            home: document.getElementById("view-home"),
+            games: document.getElementById("view-games"),
+            history: document.getElementById("view-history"),
+            reviews: document.getElementById("view-reviews"),
+            settings: document.getElementById("view-settings")
         };
 
         function switchView(targetName) {
             if (!views[targetName]) return;
 
-            if (targetName !== 'games') {
+            if (targetName !== "games") {
                 resetGameStateToNameStep();
             }
 
-            if (targetName === 'history') {
+            if (targetName === "history") {
                 loadHistory();
             }
 
-            if (targetName === 'reviews') {
+            if (targetName === "reviews") {
                 loadReviews();
             }
 
             Object.keys(views).forEach(key => {
-                views[key].classList.toggle('hidden', key !== targetName);
+                views[key].classList.toggle("hidden", key !== targetName);
             });
 
             navTabs.forEach(tab => {
-                tab.classList.toggle('active', tab.dataset.nav === targetName);
+                tab.classList.toggle("active", tab.dataset.nav === targetName);
             });
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
         navTriggers.forEach(trigger => {
-            trigger.addEventListener('click', (e) => {
+            trigger.addEventListener("click", (e) => {
                 e.preventDefault();
                 switchView(trigger.dataset.nav);
             });
         });
 
         const htmlRoot = document.documentElement;
-        const quickThemeBtn = document.getElementById('quick-theme-toggle');
-        const themeBtns = document.querySelectorAll('[data-theme-choice]');
-        const soundBtns = document.querySelectorAll('[data-sound-choice]');
-        const sizeBtns = document.querySelectorAll('[data-size-choice]');
+        const quickThemeBtn = document.getElementById("quick-theme-toggle");
+        const themeBtns = document.querySelectorAll("[data-theme-choice]");
+        const soundBtns = document.querySelectorAll("[data-sound-choice]");
+        const sizeBtns = document.querySelectorAll("[data-size-choice]");
 
-        const customUiColorInput = document.getElementById('custom-ui-color');
-        const colorPresetBtns = document.querySelectorAll('.color-preset-btn');
-        const uiColorHexLabel = document.getElementById('ui-color-hex');
+        const customUiColorInput = document.getElementById("custom-ui-color");
+        const colorPresetBtns = document.querySelectorAll(".color-preset-btn");
+        const uiColorHexLabel = document.getElementById("ui-color-hex");
 
-        const gameDurationRange = document.getElementById('game-duration-range');
-        const gameDurationValue = document.getElementById('game-duration-value');
+        const gameDurationRange = document.getElementById("game-duration-range");
+        const gameDurationValue = document.getElementById("game-duration-value");
 
-        const dropletSpeedRange = document.getElementById('droplet-speed-range');
-        const dropletSpeedValue = document.getElementById('droplet-speed-value');
-        const statSpeedLabel = document.getElementById('stat-speed-label');
-        const resetDefaultsBtn = document.getElementById('reset-defaults-btn');
+        const dropletSpeedRange = document.getElementById("droplet-speed-range");
+        const dropletSpeedValue = document.getElementById("droplet-speed-value");
+        const statSpeedLabel = document.getElementById("stat-speed-label");
+        const resetDefaultsBtn = document.getElementById("reset-defaults-btn");
 
-        const DEFAULT_UI_COLOR = '#2589bd';
+        const DEFAULT_UI_COLOR = "#2589bd";
         const DEFAULT_GAME_SECONDS = 30.0;
         const DEFAULT_DROPLET_MS = 500;
         const DEFAULT_DROP_SIZE = 46;
@@ -2183,7 +2180,7 @@
         let dropLifespanMs = DEFAULT_DROPLET_MS;
 
         function hexToRgb(hex) {
-            const clean = hex.replace('#', '');
+            const clean = hex.replace("#", "");
             if (clean.length !== 6) return { r: 37, g: 137, b: 189 };
             return {
                 r: parseInt(clean.slice(0, 2), 16),
@@ -2197,23 +2194,23 @@
             const lr = Math.min(255, Math.round(r + (255 - r) * factor));
             const lg = Math.min(255, Math.round(g + (255 - g) * factor));
             const lb = Math.min(255, Math.round(b + (255 - b) * factor));
-            return `#${[lr, lg, lb].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+            return `#${[lr, lg, lb].map(v => v.toString(16).padStart(2, "0")).join("")}`;
         }
 
         function applyCustomUiColor(hex) {
             const bright = lightenHex(hex, 0.35);
-            htmlRoot.style.setProperty('--accent-blue', hex);
-            htmlRoot.style.setProperty('--accent-blue-bright', bright);
+            htmlRoot.style.setProperty("--accent-blue", hex);
+            htmlRoot.style.setProperty("--accent-blue-bright", bright);
             customUiColorInput.value = hex;
             uiColorHexLabel.textContent = hex.toUpperCase();
         }
 
-        customUiColorInput.addEventListener('input', (e) => {
+        customUiColorInput.addEventListener("input", (e) => {
             applyCustomUiColor(e.target.value);
         });
 
         colorPresetBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener("click", () => {
                 applyCustomUiColor(btn.dataset.color);
             });
         });
@@ -2230,7 +2227,7 @@
             }
         }
 
-        gameDurationRange.addEventListener('input', (e) => {
+        gameDurationRange.addEventListener("input", (e) => {
             applyGameDuration(e.target.value);
         });
 
@@ -2245,34 +2242,34 @@
             }
         }
 
-        dropletSpeedRange.addEventListener('input', (e) => {
+        dropletSpeedRange.addEventListener("input", (e) => {
             applyDropletSpeed(e.target.value);
         });
 
         function applyTheme(mode) {
-            htmlRoot.setAttribute('data-theme', mode);
-            quickThemeBtn.textContent = mode === 'dark' ? 'Dark Mode' : 'Light Mode';
+            htmlRoot.setAttribute("data-theme", mode);
+            quickThemeBtn.textContent = mode === "dark" ? "Dark Mode" : "Light Mode";
             themeBtns.forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.themeChoice === mode);
+                btn.classList.toggle("active", btn.dataset.themeChoice === mode);
             });
         }
 
         function applyDropSize(sizeVal) {
             dropSizePx = parseInt(sizeVal, 10) || DEFAULT_DROP_SIZE;
             sizeBtns.forEach(b => {
-                b.classList.toggle('active', parseInt(b.dataset.sizeChoice, 10) === dropSizePx);
+                b.classList.toggle("active", parseInt(b.dataset.sizeChoice, 10) === dropSizePx);
             });
         }
 
         function applySoundState(enabled) {
             soundEnabled = Boolean(enabled);
             soundBtns.forEach(b => {
-                b.classList.toggle('active', (b.dataset.soundChoice === 'on') === soundEnabled);
+                b.classList.toggle("active", (b.dataset.soundChoice === "on") === soundEnabled);
             });
         }
 
-        resetDefaultsBtn.addEventListener('click', () => {
-            applyTheme('dark');
+        resetDefaultsBtn.addEventListener("click", () => {
+            applyTheme("dark");
             applyCustomUiColor(DEFAULT_UI_COLOR);
             applyGameDuration(DEFAULT_GAME_SECONDS);
             applyDropletSpeed(DEFAULT_DROPLET_MS);
@@ -2280,21 +2277,21 @@
             applyDropSize(DEFAULT_DROP_SIZE);
         });
 
-        quickThemeBtn.addEventListener('click', () => {
-            const current = htmlRoot.getAttribute('data-theme');
-            applyTheme(current === 'dark' ? 'light' : 'dark');
+        quickThemeBtn.addEventListener("click", () => {
+            const current = htmlRoot.getAttribute("data-theme");
+            applyTheme(current === "dark" ? "light" : "dark");
         });
 
         themeBtns.forEach(btn => {
-            btn.addEventListener('click', () => applyTheme(btn.dataset.themeChoice));
+            btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice));
         });
 
         soundBtns.forEach(btn => {
-            btn.addEventListener('click', () => applySoundState(btn.dataset.soundChoice === 'on'));
+            btn.addEventListener("click", () => applySoundState(btn.dataset.soundChoice === "on"));
         });
 
         sizeBtns.forEach(btn => {
-            btn.addEventListener('click', () => applyDropSize(btn.dataset.sizeChoice));
+            btn.addEventListener("click", () => applyDropSize(btn.dataset.sizeChoice));
         });
 
         function playDropSound() {
@@ -2303,7 +2300,7 @@
                 const ctx = new (window.AudioContext || window.webkitAudioContext)();
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
-                osc.type = 'sine';
+                osc.type = "sine";
                 osc.frequency.setValueAtTime(520, ctx.currentTime);
                 osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.09);
                 gain.gain.setValueAtTime(0.14, ctx.currentTime);
@@ -2315,16 +2312,16 @@
             } catch (err) {}
         }
 
-        const confettiLayer = document.getElementById('confetti-layer');
+        const confettiLayer = document.getElementById("confetti-layer");
 
         function launchConfettiBurst() {
-            confettiLayer.innerHTML = '';
-            const colors = ['#4cc9f0', '#e0c078', '#38bdf8', '#4ade80', '#ef4444', '#ffffff'];
+            confettiLayer.innerHTML = "";
+            const colors = ["#4cc9f0", "#e0c078", "#38bdf8", "#4ade80", "#ef4444", "#ffffff"];
             const count = 85;
 
             for (let i = 0; i < count; i++) {
-                const piece = document.createElement('div');
-                piece.className = 'confetti-piece';
+                const piece = document.createElement("div");
+                piece.className = "confetti-piece";
                 const leftPct = Math.random() * 100;
                 const driftX = (Math.random() - 0.5) * 220;
                 const duration = (Math.random() * 1.6 + 2.4).toFixed(2);
@@ -2333,60 +2330,60 @@
 
                 piece.style.left = `${leftPct}vw`;
                 piece.style.backgroundColor = color;
-                piece.style.setProperty('--drift-x', `${driftX}px`);
-                piece.style.setProperty('--fall-duration', `${duration}s`);
-                piece.style.setProperty('--fall-delay', `${delay}s`);
+                piece.style.setProperty("--drift-x", `${driftX}px`);
+                piece.style.setProperty("--fall-duration", `${duration}s`);
+                piece.style.setProperty("--fall-delay", `${delay}s`);
 
                 if (i % 3 === 0) {
-                    piece.style.width = '8px';
-                    piece.style.height = '8px';
-                    piece.style.borderRadius = '50%';
+                    piece.style.width = "8px";
+                    piece.style.height = "8px";
+                    piece.style.borderRadius = "50%";
                 }
 
                 confettiLayer.appendChild(piece);
             }
 
             setTimeout(() => {
-                confettiLayer.innerHTML = '';
+                confettiLayer.innerHTML = "";
             }, 4500);
         }
 
-        const arena = document.getElementById('raindrop-arena');
-        const gameActiveStage = document.getElementById('game-active-stage');
-        const postGameReflection = document.getElementById('post-game-reflection');
+        const arena = document.getElementById("raindrop-arena");
+        const gameActiveStage = document.getElementById("game-active-stage");
+        const postGameReflection = document.getElementById("post-game-reflection");
 
-        const gameNameCard = document.getElementById('game-name-card');
-        const playerNameInput = document.getElementById('player-name-input');
-        const nameErrorMsg = document.getElementById('name-error-msg');
-        const continueToReadyBtn = document.getElementById('continue-to-ready-btn');
+        const gameNameCard = document.getElementById("game-name-card");
+        const playerNameInput = document.getElementById("player-name-input");
+        const nameErrorMsg = document.getElementById("name-error-msg");
+        const continueToReadyBtn = document.getElementById("continue-to-ready-btn");
 
-        const readyConfirmCard = document.getElementById('ready-confirm-card');
-        const readyPlayerLabel = document.getElementById('ready-player-label');
-        const confirmStartBtn = document.getElementById('confirm-start-btn');
-        const backToNameBtn = document.getElementById('back-to-name-btn');
+        const readyConfirmCard = document.getElementById("ready-confirm-card");
+        const readyPlayerLabel = document.getElementById("ready-player-label");
+        const confirmStartBtn = document.getElementById("confirm-start-btn");
+        const backToNameBtn = document.getElementById("back-to-name-btn");
 
-        const countdownOverlay = document.getElementById('countdown-overlay');
-        const countdownValue = document.getElementById('countdown-value');
+        const countdownOverlay = document.getElementById("countdown-overlay");
+        const countdownValue = document.getElementById("countdown-value");
 
-        const popcornCelebration = document.getElementById('popcorn-celebration');
-        const failOutcomeBox = document.getElementById('fail-outcome-box');
-        const totalWaterCollectedEl = document.getElementById('total-water-collected');
-        const playAgainReflectionBtn = document.getElementById('play-again-reflection-btn');
-        const reflectionForm = document.getElementById('reflection-form');
-        const saveReflectionBtn = document.getElementById('save-reflection-btn');
+        const popcornCelebration = document.getElementById("popcorn-celebration");
+        const failOutcomeBox = document.getElementById("fail-outcome-box");
+        const totalWaterCollectedEl = document.getElementById("total-water-collected");
+        const playAgainReflectionBtn = document.getElementById("play-again-reflection-btn");
+        const reflectionForm = document.getElementById("reflection-form");
+        const saveReflectionBtn = document.getElementById("save-reflection-btn");
 
-        const historyListEl = document.getElementById('history-list');
-        const clearHistoryBtn = document.getElementById('clear-history-btn');
+        const historyListEl = document.getElementById("history-list");
+        const clearHistoryBtn = document.getElementById("clear-history-btn");
 
-        const timerDisplay = document.getElementById('timer-display');
-        const scoreDisplay = document.getElementById('score-display');
-        const bucketFill = document.getElementById('bucket-fill');
+        const timerDisplay = document.getElementById("timer-display");
+        const scoreDisplay = document.getElementById("score-display");
+        const bucketFill = document.getElementById("bucket-fill");
 
         const TARGET_DROPS = 20;
-        const HISTORY_STORAGE_KEY = 'sarok_player_history_v1';
-        const REVIEWS_STORAGE_KEY = 'sarok_documentary_reviews_v1';
+        const HISTORY_STORAGE_KEY = "sarok_player_history_v1";
+        const REVIEWS_STORAGE_KEY = "sarok_documentary_reviews_v1";
 
-        let currentPlayerName = '';
+        let currentPlayerName = "";
         let score = 0;
         let timeLeft = DEFAULT_GAME_SECONDS;
         let isPlaying = false;
@@ -2403,18 +2400,52 @@
             } catch (e) {}
         }
 
+        function startRealtimeListeners() {
+            if (!firestoreReady || !db) return;
+
+            try {
+                const histQuery = query(collection(db, "history"), orderBy("createdAt", "desc"));
+                onSnapshot(histQuery, (snap) => {
+                    sessionHistory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    saveLocalHistory();
+                    updateCloudStatusUI(`Live Cloud Firestore synced (${sessionHistory.length} shared player record(s)).`, true);
+                    renderHistory();
+                }, (err) => {
+                    console.error("Firestore history onSnapshot error:", err);
+                    updateCloudStatusUI(`Cloud sync error: ${err.code || err.message || err}. Check Firestore Rules in Firebase Console.`, false);
+                });
+            } catch (err) {
+                console.error("History listener setup failed:", err);
+            }
+
+            try {
+                const revQuery = query(collection(db, "reviews"), orderBy("createdAt", "desc"));
+                onSnapshot(revQuery, (snap) => {
+                    savedReviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    saveLocalReviews();
+                    updateCloudStatusUI(`Live Cloud Firestore synced (${savedReviews.length} shared review(s)).`, true);
+                    renderReviews();
+                }, (err) => {
+                    console.error("Firestore reviews onSnapshot error:", err);
+                    updateCloudStatusUI(`Cloud sync error: ${err.code || err.message || err}. Check Firestore Rules in Firebase Console.`, false);
+                });
+            } catch (err) {
+                console.error("Reviews listener setup failed:", err);
+            }
+        }
+
         async function loadHistory() {
             if (firestoreReady && db) {
                 try {
-                    const q = query(collection(db, 'history'), orderBy('createdAt', 'desc'));
+                    const q = query(collection(db, "history"), orderBy("createdAt", "desc"));
                     const snap = await getDocs(q);
                     sessionHistory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     saveLocalHistory();
-                    updateCloudStatusUI(`Cloud Firestore synced (${sessionHistory.length} history record(s)).`, true);
+                    updateCloudStatusUI(`Cloud Firestore synced (${sessionHistory.length} shared player record(s)).`, true);
                     renderHistory();
                     return;
                 } catch (err) {
-                    console.error('Firestore loadHistory error:', err);
+                    console.error("Firestore loadHistory error:", err);
                     updateCloudStatusUI(`Cloud read error: ${err.code || err.message || err}. Showing Local Storage.`, false);
                 }
             } else {
@@ -2435,17 +2466,15 @@
 
             if (firestoreReady && db) {
                 try {
-                    const ref = await addDoc(collection(db, 'history'), payload);
-                    sessionHistory.unshift({ id: ref.id, ...payload });
-                    saveLocalHistory();
-                    updateCloudStatusUI(`Saved to Cloud Firestore (${firebaseConfig.projectId}).`, true);
-                    renderHistory();
+                    await addDoc(collection(db, "history"), payload);
+                    updateCloudStatusUI(`Saved to Cloud Firestore (${firebaseConfig.projectId}) — visible on all devices.`, true);
+                    await loadHistory();
                     return;
                 } catch (err) {
-                    console.error('Firestore addHistoryEntry error:', err);
+                    console.error("Firestore addHistoryEntry error:", err);
                     sessionHistory.unshift({ id: `${Date.now()}`, ...payload });
                     saveLocalHistory();
-                    updateCloudStatusUI(`Cloud save failed (${err.code || err.message || err}). Saved to Local Storage instead.`, false);
+                    updateCloudStatusUI(`Cloud save error (${err.code || err.message || err}). Saved locally only — check Firestore Rules.`, false);
                     renderHistory();
                     return;
                 }
@@ -2453,61 +2482,61 @@
 
             sessionHistory.unshift({ id: `${Date.now()}`, ...payload });
             saveLocalHistory();
-            updateCloudStatusUI('Saved to Local Storage (firebaseConfig still has placeholders).', false);
+            updateCloudStatusUI("Saved to Local Storage only.", false);
             renderHistory();
         }
 
         function renderHistory() {
-            historyListEl.innerHTML = '';
+            historyListEl.innerHTML = "";
 
             if (!sessionHistory.length) {
-                const empty = document.createElement('div');
-                empty.className = 'history-empty';
-                empty.textContent = 'No players recorded yet. Play the challenge and answer the reflection questions to view results here.';
+                const empty = document.createElement("div");
+                empty.className = "history-empty";
+                empty.textContent = "No players recorded yet. Play the challenge and answer the reflection questions to view results here.";
                 historyListEl.appendChild(empty);
                 return;
             }
 
             sessionHistory.forEach((item, idx) => {
-                const card = document.createElement('article');
-                card.className = 'history-entry-card';
+                const card = document.createElement("article");
+                card.className = "history-entry-card";
 
-                const topRow = document.createElement('div');
-                topRow.className = 'history-entry-top';
+                const topRow = document.createElement("div");
+                topRow.className = "history-entry-top";
 
-                const leftInfo = document.createElement('div');
-                const nameSpan = document.createElement('span');
-                nameSpan.className = 'history-player-name';
+                const leftInfo = document.createElement("div");
+                const nameSpan = document.createElement("span");
+                nameSpan.className = "history-player-name";
                 nameSpan.textContent = `#${sessionHistory.length - idx} • ${item.playerName}`;
                 leftInfo.appendChild(nameSpan);
 
-                const statusTag = document.createElement('span');
-                statusTag.className = `history-status-tag ${item.wonPopcorn ? 'won' : 'failed'}`;
-                statusTag.textContent = item.wonPopcorn ? '• Won Free Popcorn' : '• Mission Failed (No Popcorn)';
+                const statusTag = document.createElement("span");
+                statusTag.className = `history-status-tag ${item.wonPopcorn ? "won" : "failed"}`;
+                statusTag.textContent = item.wonPopcorn ? "• Won Free Popcorn" : "• Mission Failed (No Popcorn)";
                 leftInfo.appendChild(statusTag);
 
-                const dateSpan = document.createElement('div');
-                dateSpan.className = 'history-meta-date';
+                const dateSpan = document.createElement("div");
+                dateSpan.className = "history-meta-date";
                 dateSpan.textContent = item.timestamp;
                 leftInfo.appendChild(dateSpan);
 
-                const badge = document.createElement('div');
-                badge.className = 'history-points-badge';
+                const badge = document.createElement("div");
+                badge.className = "history-points-badge";
                 badge.textContent = `${item.points} / ${TARGET_DROPS} pts`;
 
                 topRow.appendChild(leftInfo);
                 topRow.appendChild(badge);
 
-                const answersBox = document.createElement('div');
-                answersBox.className = 'history-answers-grid';
+                const answersBox = document.createElement("div");
+                answersBox.className = "history-answers-grid";
 
-                const q1Line = document.createElement('p');
+                const q1Line = document.createElement("p");
                 q1Line.innerHTML = `<strong>Q1 (Walk distance):</strong> ${escapeText(item.q1)}`;
 
-                const q2Line = document.createElement('p');
+                const q2Line = document.createElement("p");
                 q2Line.innerHTML = `<strong>Q2 (If water ran dry):</strong> ${escapeText(item.q2)}`;
 
-                const q3Line = document.createElement('p');
+                const q3Line = document.createElement("p");
                 q3Line.innerHTML = `<strong>Q3 (Importance of clean water):</strong> ${escapeText(item.q3)}`;
 
                 answersBox.appendChild(q1Line);
@@ -2521,19 +2550,19 @@
         }
 
         function escapeText(str) {
-            const div = document.createElement('div');
-            div.textContent = str || '';
+            const div = document.createElement("div");
+            div.textContent = str || "";
             return div.innerHTML;
         }
 
-        clearHistoryBtn.addEventListener('click', async () => {
+        clearHistoryBtn.addEventListener("click", async () => {
             if (firestoreReady && db) {
                 try {
-                    const snap = await getDocs(collection(db, 'history'));
-                    await Promise.all(snap.docs.map(d => deleteDoc(doc(db, 'history', d.id))));
-                    updateCloudStatusUI('Cleared history in Cloud Firestore and Local Storage.', true);
+                    const snap = await getDocs(collection(db, "history"));
+                    await Promise.all(snap.docs.map(d => deleteDoc(doc(db, "history", d.id))));
+                    updateCloudStatusUI("Cleared history in Cloud Firestore across all devices.", true);
                 } catch (err) {
-                    console.error('Firestore clearHistory error:', err);
+                    console.error("Firestore clearHistory error:", err);
                     updateCloudStatusUI(`Cloud clear error (${err.code || err.message || err}). Cleared Local Storage.`, false);
                 }
             }
@@ -2552,7 +2581,7 @@
             clearInterval(timerInterval);
             clearTimeout(spawnTimeout);
             clearCountdownTimers();
-            arena.innerHTML = '';
+            arena.innerHTML = "";
         }
 
         function exitGameFullscreenIfAny() {
@@ -2571,15 +2600,15 @@
             wonPopcorn = false;
             scoreDisplay.textContent = `0 / ${TARGET_DROPS}`;
             timerDisplay.textContent = `${configuredGameSeconds.toFixed(1)}s`;
-            bucketFill.style.height = '0%';
-            countdownOverlay.classList.add('hidden');
-            readyConfirmCard.classList.add('hidden');
-            postGameReflection.classList.add('hidden');
-            popcornCelebration.classList.add('hidden');
-            failOutcomeBox.classList.add('hidden');
-            gameActiveStage.classList.remove('hidden');
-            gameNameCard.classList.remove('hidden');
-            nameErrorMsg.textContent = '';
+            bucketFill.style.height = "0%";
+            countdownOverlay.classList.add("hidden");
+            readyConfirmCard.classList.add("hidden");
+            postGameReflection.classList.add("hidden");
+            popcornCelebration.classList.add("hidden");
+            failOutcomeBox.classList.add("hidden");
+            gameActiveStage.classList.remove("hidden");
+            gameNameCard.classList.remove("hidden");
+            nameErrorMsg.textContent = "";
         }
 
         async function enterStageFullscreen() {
@@ -2599,36 +2628,36 @@
             wonPopcorn = false;
             scoreDisplay.textContent = `0 / ${TARGET_DROPS}`;
             timerDisplay.textContent = `${configuredGameSeconds.toFixed(1)}s`;
-            bucketFill.style.height = '0%';
+            bucketFill.style.height = "0%";
 
-            readyConfirmCard.classList.add('hidden');
-            gameNameCard.classList.add('hidden');
-            postGameReflection.classList.add('hidden');
-            popcornCelebration.classList.add('hidden');
-            failOutcomeBox.classList.add('hidden');
-            gameActiveStage.classList.remove('hidden');
-            countdownOverlay.classList.remove('hidden');
+            readyConfirmCard.classList.add("hidden");
+            gameNameCard.classList.add("hidden");
+            postGameReflection.classList.add("hidden");
+            popcornCelebration.classList.add("hidden");
+            failOutcomeBox.classList.add("hidden");
+            gameActiveStage.classList.remove("hidden");
+            countdownOverlay.classList.remove("hidden");
 
             const steps = [
-                { text: '3', isSarok: false, delay: 0 },
-                { text: '2', isSarok: false, delay: 750 },
-                { text: '1', isSarok: false, delay: 1500 },
-                { text: 'SAROK', isSarok: true, delay: 2250 }
+                { text: "3", isSarok: false, delay: 0 },
+                { text: "2", isSarok: false, delay: 750 },
+                { text: "1", isSarok: false, delay: 1500 },
+                { text: "SAROK", isSarok: true, delay: 2250 }
             ];
 
             steps.forEach(step => {
                 const tId = setTimeout(() => {
                     countdownValue.textContent = step.text;
-                    countdownValue.classList.toggle('sarok-call', step.isSarok);
-                    countdownValue.style.animation = 'none';
+                    countdownValue.classList.toggle("sarok-call", step.isSarok);
+                    countdownValue.style.animation = "none";
                     void countdownValue.offsetWidth;
-                    countdownValue.style.animation = 'countPop 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
+                    countdownValue.style.animation = "countPop 0.45s cubic-bezier(0.22, 1, 0.36, 1)";
                 }, step.delay);
                 countdownTimeouts.push(tId);
             });
 
             const startId = setTimeout(() => {
-                countdownOverlay.classList.add('hidden');
+                countdownOverlay.classList.add("hidden");
                 runActiveRaindropRound();
             }, 2950);
             countdownTimeouts.push(startId);
@@ -2643,7 +2672,7 @@
                 timeLeft = Math.max(0, Number((timeLeft - 0.1).toFixed(1)));
                 if (timeLeft <= 0) {
                     timeLeft = 0;
-                    timerDisplay.textContent = '0.0s';
+                    timerDisplay.textContent = "0.0s";
                     wonPopcorn = score >= TARGET_DROPS;
                     showAfterGameReflection();
                 } else {
@@ -2664,11 +2693,11 @@
         function spawnDrop() {
             if (!isPlaying) return;
 
-            const drop = document.createElement('button');
-            drop.className = 'raindrop-target';
+            const drop = document.createElement("button");
+            drop.className = "raindrop-target";
             drop.style.width = `${dropSizePx}px`;
             drop.style.height = `${dropSizePx}px`;
-            drop.setAttribute('aria-label', 'Catch water drop');
+            drop.setAttribute("aria-label", "Catch water drop");
 
             const rect = arena.getBoundingClientRect();
             const pad = Math.max(18, dropSizePx * 0.6);
@@ -2685,12 +2714,12 @@
 
             const vanishTimer = setTimeout(() => {
                 if (!caught && drop.parentNode) {
-                    drop.classList.add('fade-drop');
+                    drop.classList.add("fade-drop");
                     setTimeout(() => drop.remove(), 80);
                 }
             }, dropLifespanMs);
 
-            drop.addEventListener('pointerdown', (e) => {
+            drop.addEventListener("pointerdown", (e) => {
                 e.preventDefault();
                 if (caught || !isPlaying) return;
                 caught = true;
@@ -2706,8 +2735,8 @@
         }
 
         function createWaterBurst(x, y) {
-            const burst = document.createElement('div');
-            burst.className = 'water-burst';
+            const burst = document.createElement("div");
+            burst.className = "water-burst";
             burst.style.left = `${x}px`;
             burst.style.top = `${y}px`;
             arena.appendChild(burst);
@@ -2722,81 +2751,81 @@
             bucketFill.style.height = `${pct}%`;
 
             const vessel = bucketFill.parentElement;
-            vessel.classList.remove('bucket-bump');
+            vessel.classList.remove("bucket-bump");
             void vessel.offsetWidth;
-            vessel.classList.add('bucket-bump');
+            vessel.classList.add("bucket-bump");
         }
 
         function showAfterGameReflection() {
             stopGameCleanup();
             exitGameFullscreenIfAny();
 
-            const label = score === 1 ? 'drop' : 'drops';
+            const label = score === 1 ? "drop" : "drops";
             totalWaterCollectedEl.textContent = `${score} / ${TARGET_DROPS} ${label}`;
 
             reflectionForm.reset();
 
             if (wonPopcorn) {
-                popcornCelebration.classList.remove('hidden');
-                failOutcomeBox.classList.add('hidden');
+                popcornCelebration.classList.remove("hidden");
+                failOutcomeBox.classList.add("hidden");
                 launchConfettiBurst();
             } else {
-                popcornCelebration.classList.add('hidden');
-                failOutcomeBox.classList.remove('hidden');
+                popcornCelebration.classList.add("hidden");
+                failOutcomeBox.classList.remove("hidden");
             }
 
-            gameActiveStage.classList.add('hidden');
-            postGameReflection.classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            gameActiveStage.classList.add("hidden");
+            postGameReflection.classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
-        continueToReadyBtn.addEventListener('click', () => {
+        continueToReadyBtn.addEventListener("click", () => {
             const entered = playerNameInput.value.trim();
             if (!entered) {
-                nameErrorMsg.textContent = 'Please enter your name to continue.';
+                nameErrorMsg.textContent = "Please enter your name to continue.";
                 playerNameInput.focus();
                 return;
             }
-            nameErrorMsg.textContent = '';
+            nameErrorMsg.textContent = "";
             currentPlayerName = entered;
             readyPlayerLabel.textContent = currentPlayerName;
-            gameNameCard.classList.add('hidden');
-            readyConfirmCard.classList.remove('hidden');
+            gameNameCard.classList.add("hidden");
+            readyConfirmCard.classList.remove("hidden");
         });
 
-        playerNameInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
+        playerNameInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
                 e.preventDefault();
                 continueToReadyBtn.click();
             }
         });
 
-        backToNameBtn.addEventListener('click', () => {
-            readyConfirmCard.classList.add('hidden');
-            gameNameCard.classList.remove('hidden');
+        backToNameBtn.addEventListener("click", () => {
+            readyConfirmCard.classList.add("hidden");
+            gameNameCard.classList.remove("hidden");
         });
 
-        confirmStartBtn.addEventListener('click', async () => {
+        confirmStartBtn.addEventListener("click", async () => {
             await enterStageFullscreen();
             beginCountdownThenGame();
         });
 
-        playAgainReflectionBtn.addEventListener('click', async () => {
+        playAgainReflectionBtn.addEventListener("click", async () => {
             await enterStageFullscreen();
             beginCountdownThenGame();
         });
 
-        reflectionForm.addEventListener('submit', async (e) => {
+        reflectionForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             saveReflectionBtn.disabled = true;
-            saveReflectionBtn.textContent = 'Saving...';
+            saveReflectionBtn.textContent = "Saving...";
 
-            const q1Val = reflectionForm.querySelector('input[name="q1"]:checked')?.value || '';
-            const q2Val = reflectionForm.querySelector('input[name="q2"]:checked')?.value || '';
-            const q3Val = reflectionForm.querySelector('input[name="q3"]:checked')?.value || '';
+            const q1Val = reflectionForm.querySelector('input[name="q1"]:checked')?.value || "";
+            const q2Val = reflectionForm.querySelector('input[name="q2"]:checked')?.value || "";
+            const q3Val = reflectionForm.querySelector('input[name="q3"]:checked')?.value || "";
 
             const entry = {
-                playerName: currentPlayerName || 'Anonymous Player',
+                playerName: currentPlayerName || "Anonymous Player",
                 points: score,
                 wonPopcorn: wonPopcorn,
                 q1: q1Val,
@@ -2807,16 +2836,16 @@
 
             try {
                 await addHistoryEntry(entry);
-                switchView('history');
+                switchView("history");
             } finally {
                 saveReflectionBtn.disabled = false;
-                saveReflectionBtn.textContent = 'Save to History & View Documentary';
+                saveReflectionBtn.textContent = "Save to History & View Documentary";
             }
         });
 
-        const reviewForm = document.getElementById('review-form');
-        const reviewList = document.getElementById('review-list');
-        const submitReviewBtn = document.getElementById('submit-review-btn');
+        const reviewForm = document.getElementById("review-form");
+        const reviewList = document.getElementById("review-list");
+        const submitReviewBtn = document.getElementById("submit-review-btn");
 
         function saveLocalReviews() {
             try {
@@ -2827,15 +2856,15 @@
         async function loadReviews() {
             if (firestoreReady && db) {
                 try {
-                    const q = query(collection(db, 'reviews'), orderBy('createdAt', 'desc'));
+                    const q = query(collection(db, "reviews"), orderBy("createdAt", "desc"));
                     const snap = await getDocs(q);
                     savedReviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     saveLocalReviews();
-                    updateCloudStatusUI(`Cloud Firestore synced (${savedReviews.length} review(s)).`, true);
+                    updateCloudStatusUI(`Cloud Firestore synced (${savedReviews.length} shared review(s)).`, true);
                     renderReviews();
                     return;
                 } catch (err) {
-                    console.error('Firestore loadReviews error:', err);
+                    console.error("Firestore loadReviews error:", err);
                     updateCloudStatusUI(`Cloud read error: ${err.code || err.message || err}. Showing Local Storage.`, false);
                 }
             } else {
@@ -2854,10 +2883,10 @@
         async function deleteReviewItem(revId) {
             if (firestoreReady && db && revId) {
                 try {
-                    await deleteDoc(doc(db, 'reviews', revId));
-                    updateCloudStatusUI('Deleted review from Cloud Firestore.', true);
+                    await deleteDoc(doc(db, "reviews", revId));
+                    updateCloudStatusUI("Deleted review from Cloud Firestore across all devices.", true);
                 } catch (err) {
-                    console.error('Firestore deleteReviewItem error:', err);
+                    console.error("Firestore deleteReviewItem error:", err);
                     updateCloudStatusUI(`Cloud delete error (${err.code || err.message || err}). Removed locally.`, false);
                 }
             }
@@ -2867,48 +2896,48 @@
         }
 
         function renderReviews() {
-            reviewList.innerHTML = '';
+            reviewList.innerHTML = "";
 
             if (!savedReviews.length) {
-                const empty = document.createElement('div');
-                empty.className = 'review-empty-state';
-                empty.textContent = 'No reviews yet. Share what stood out to you after seeing the SAROK poster and story.';
+                const empty = document.createElement("div");
+                empty.className = "review-empty-state";
+                empty.textContent = "No reviews yet. Share what stood out to you after seeing the SAROK poster and story.";
                 reviewList.appendChild(empty);
                 return;
             }
 
             savedReviews.forEach((rev) => {
-                const card = document.createElement('article');
-                card.className = 'review-card';
+                const card = document.createElement("article");
+                card.className = "review-card";
 
-                const header = document.createElement('div');
-                header.className = 'review-header';
+                const header = document.createElement("div");
+                header.className = "review-header";
 
-                const authorBox = document.createElement('div');
-                const nameEl = document.createElement('div');
-                nameEl.className = 'reviewer-name';
+                const authorBox = document.createElement("div");
+                const nameEl = document.createElement("div");
+                nameEl.className = "reviewer-name";
                 nameEl.textContent = rev.name;
 
-                const roleEl = document.createElement('div');
-                roleEl.className = 'reviewer-role';
+                const roleEl = document.createElement("div");
+                roleEl.className = "reviewer-role";
                 roleEl.textContent = rev.role;
 
                 authorBox.appendChild(nameEl);
                 authorBox.appendChild(roleEl);
 
-                const rightBox = document.createElement('div');
-                rightBox.className = 'review-header-right';
+                const rightBox = document.createElement("div");
+                rightBox.className = "review-header-right";
 
-                const starsEl = document.createElement('div');
-                starsEl.className = 'review-stars';
+                const starsEl = document.createElement("div");
+                starsEl.className = "review-stars";
                 starsEl.textContent = rev.rating;
 
-                const delBtn = document.createElement('button');
-                delBtn.type = 'button';
-                delBtn.className = 'delete-review-btn';
-                delBtn.textContent = 'Delete';
-                delBtn.setAttribute('aria-label', `Delete review by ${rev.name}`);
-                delBtn.addEventListener('click', () => deleteReviewItem(rev.id));
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "delete-review-btn";
+                delBtn.textContent = "Delete";
+                delBtn.setAttribute("aria-label", `Delete review by ${rev.name}`);
+                delBtn.addEventListener("click", () => deleteReviewItem(rev.id));
 
                 rightBox.appendChild(starsEl);
                 rightBox.appendChild(delBtn);
@@ -2916,8 +2945,8 @@
                 header.appendChild(authorBox);
                 header.appendChild(rightBox);
 
-                const commentEl = document.createElement('p');
-                commentEl.className = 'review-text';
+                const commentEl = document.createElement("p");
+                commentEl.className = "review-text";
                 commentEl.textContent = `“${rev.comment}”`;
 
                 card.appendChild(header);
@@ -2926,17 +2955,17 @@
             });
         }
 
-        reviewForm.addEventListener('submit', async (e) => {
+        reviewForm.addEventListener("submit", async (e) => {
             e.preventDefault();
-            const name = document.getElementById('rev-name').value.trim();
-            const role = document.getElementById('rev-role').value.trim() || 'Viewer';
-            const rating = document.getElementById('rev-rating').value;
-            const comment = document.getElementById('rev-comment').value.trim();
+            const name = document.getElementById("rev-name").value.trim();
+            const role = document.getElementById("rev-role").value.trim() || "Viewer";
+            const rating = document.getElementById("rev-rating").value;
+            const comment = document.getElementById("rev-comment").value.trim();
 
             if (!name || !comment) return;
 
             submitReviewBtn.disabled = true;
-            submitReviewBtn.textContent = 'Submitting...';
+            submitReviewBtn.textContent = "Submitting...";
 
             const newRev = {
                 name,
@@ -2949,21 +2978,19 @@
             try {
                 if (firestoreReady && db) {
                     try {
-                        const ref = await addDoc(collection(db, 'reviews'), newRev);
-                        savedReviews.unshift({ id: ref.id, ...newRev });
-                        saveLocalReviews();
-                        updateCloudStatusUI(`Review saved to Cloud Firestore (${firebaseConfig.projectId}).`, true);
-                        renderReviews();
+                        await addDoc(collection(db, "reviews"), newRev);
+                        updateCloudStatusUI(`Review saved to Cloud Firestore (${firebaseConfig.projectId}) — visible on all devices.`, true);
+                        await loadReviews();
                         reviewForm.reset();
                         return;
                     } catch (err) {
-                        console.error('Firestore addReview error:', err);
+                        console.error("Firestore addReview error:", err);
                         savedReviews.unshift({
                             id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
                             ...newRev
                         });
                         saveLocalReviews();
-                        updateCloudStatusUI(`Cloud save error (${err.code || err.message || err}). Saved locally.`, false);
+                        updateCloudStatusUI(`Cloud save error (${err.code || err.message || err}). Saved locally only — check Firestore Rules.`, false);
                         renderReviews();
                         reviewForm.reset();
                         return;
@@ -2976,12 +3003,12 @@
                 });
 
                 saveLocalReviews();
-                updateCloudStatusUI('Saved to Local Storage (firebaseConfig still has placeholders).', false);
+                updateCloudStatusUI("Saved to Local Storage only.", false);
                 renderReviews();
                 reviewForm.reset();
             } finally {
                 submitReviewBtn.disabled = false;
-                submitReviewBtn.textContent = 'Submit Review';
+                submitReviewBtn.textContent = "Submit Review";
             }
         });
 
@@ -2990,6 +3017,7 @@
         applyDropletSpeed(DEFAULT_DROPLET_MS);
         loadHistory();
         loadReviews();
+        startRealtimeListeners();
     </script>
 </body>
 </html>
