@@ -996,7 +996,7 @@
             font-family: var(--font-display);
             font-size: clamp(1.9rem, 4.8vw, 3.1rem);
             line-height: 1.05;
-            margin: 0.6rem 0 0.9rem;
+            margin: 0 0 0.9rem;
         }
 
         .reflection-quote {
@@ -1132,8 +1132,12 @@
         }
 
         .cloud-status-banner.cloud-ok {
-            border-color: rgba(74, 222, 128, 0.4);
-            color: var(--text-primary);
+            border-color: rgba(74, 222, 128, 0.45);
+            color: #4ade80;
+        }
+
+        [data-theme="light"] .cloud-status-banner.cloud-ok {
+            color: #15803d;
         }
 
         .cloud-status-banner.cloud-warn {
@@ -1706,7 +1710,7 @@
             <div class="game-hud">
                 <div class="hud-metric">
                     <span class="hud-label">TIME REMAINING</span>
-                    <span id="timer-display" class="hud-number">20.0s</span>
+                    <span id="timer-display" class="hud-number">30.0s</span>
                 </div>
 
                 <div class="bucket-unit">
@@ -1777,7 +1781,6 @@
                 </div>
 
                 <div class="reflection-banner">
-                    <span class="kicker-pill">Before the Story Begins...</span>
                     <h2 class="reflection-heading">BEFORE THE STORY BEGINS...</h2>
                     <p class="reflection-quote">“The water you collected in seconds may take someone else hours to obtain.”</p>
 
@@ -1868,7 +1871,7 @@
                     </div>
 
                     <div class="reflection-actions">
-                        <button type="submit" class="btn-primary">Save to History & View Documentary</button>
+                        <button type="submit" id="save-reflection-btn" class="btn-primary">Save to History & View Documentary</button>
                         <button type="button" id="play-again-reflection-btn" class="btn-secondary">Play Again</button>
                     </div>
                 </form>
@@ -1876,7 +1879,7 @@
         </div>
     </section>
 
-    <!-- ================= 3. HISTORY VIEW (NAVBAR TAB) ================= -->
+    <!-- ================= 3. HISTORY VIEW ================= -->
     <section id="view-history" class="view-section jungle-atmosphere hidden">
         <div class="page-container">
             <div class="history-header-row">
@@ -1893,7 +1896,7 @@
         </div>
     </section>
 
-    <!-- ================= 4. REVIEWS VIEW (BLANK BY DEFAULT + DELETABLE) ================= -->
+    <!-- ================= 4. REVIEWS VIEW ================= -->
     <section id="view-reviews" class="view-section hidden">
         <div class="page-container">
             <span class="section-eyebrow">Viewer Notes</span>
@@ -1931,7 +1934,7 @@
                             <label for="rev-comment">Your Thoughts</label>
                             <textarea id="rev-comment" rows="4" class="form-control" placeholder="Write your review here..." required></textarea>
                         </div>
-                        <button type="submit" class="btn-primary" style="width: 100%;">Submit Review</button>
+                        <button type="submit" id="submit-review-btn" class="btn-primary" style="width: 100%;">Submit Review</button>
                     </form>
                 </div>
             </div>
@@ -1973,6 +1976,25 @@
                         <button type="button" class="color-preset-btn" data-color="#f59e0b" style="background:#f59e0b" title="Warm Amber"></button>
                         <button type="button" class="color-preset-btn" data-color="#ec4899" style="background:#ec4899" title="Rose Magenta"></button>
                         <span id="ui-color-hex" class="color-hex-label">#2589BD</span>
+                    </div>
+                </div>
+
+                <div class="setting-card">
+                    <div class="setting-info">
+                        <h3>Game Time Duration</h3>
+                        <p>Adjust total round time up or down. Default is 30 seconds (5s to 120s).</p>
+                    </div>
+                    <div class="speed-control-box">
+                        <div class="speed-header-line">
+                            <span>Round Duration</span>
+                            <span id="game-duration-value">30.0s</span>
+                        </div>
+                        <input type="range" id="game-duration-range" class="speed-range-input" min="5" max="120" step="5" value="30">
+                        <div class="speed-bounds-hint">
+                            <span>5s</span>
+                            <span>30s (Default)</span>
+                            <span>120s</span>
+                        </div>
                     </div>
                 </div>
 
@@ -2038,18 +2060,19 @@
             orderBy
         } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
+        // PALITAN ITO NG SARILI MONG FIREBASE CONFIG MULA SA FIREBASE CONSOLE
         const firebaseConfig = {
-            apiKey: 'YOUR_API_KEY',
-            authDomain: 'YOUR_PROJECT.firebaseapp.com',
-            projectId: 'YOUR_PROJECT_ID',
-            storageBucket: 'YOUR_PROJECT.appspot.com',
-            messagingSenderId: 'YOUR_SENDER_ID',
-            appId: 'YOUR_APP_ID'
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
         };
 
         let db = null;
         let firestoreReady = false;
-        let lastCloudMessage = 'Local Storage mode (replace firebaseConfig placeholders to enable Cloud Firestore sync).';
+        let lastCloudMessage = 'Local Storage mode (palitan ang firebaseConfig placeholders ng sarili mong Firebase project keys).';
         let lastCloudIsOk = false;
 
         const historyCloudStatusEl = document.getElementById('history-cloud-status');
@@ -2141,17 +2164,22 @@
         const colorPresetBtns = document.querySelectorAll('.color-preset-btn');
         const uiColorHexLabel = document.getElementById('ui-color-hex');
 
+        const gameDurationRange = document.getElementById('game-duration-range');
+        const gameDurationValue = document.getElementById('game-duration-value');
+
         const dropletSpeedRange = document.getElementById('droplet-speed-range');
         const dropletSpeedValue = document.getElementById('droplet-speed-value');
         const statSpeedLabel = document.getElementById('stat-speed-label');
         const resetDefaultsBtn = document.getElementById('reset-defaults-btn');
 
         const DEFAULT_UI_COLOR = '#2589bd';
+        const DEFAULT_GAME_SECONDS = 30.0;
         const DEFAULT_DROPLET_MS = 500;
         const DEFAULT_DROP_SIZE = 46;
 
         let soundEnabled = true;
         let dropSizePx = DEFAULT_DROP_SIZE;
+        let configuredGameSeconds = DEFAULT_GAME_SECONDS;
         let dropLifespanMs = DEFAULT_DROPLET_MS;
 
         function hexToRgb(hex) {
@@ -2188,6 +2216,22 @@
             btn.addEventListener('click', () => {
                 applyCustomUiColor(btn.dataset.color);
             });
+        });
+
+        function applyGameDuration(secVal) {
+            const raw = parseFloat(secVal);
+            const clamped = Number.isNaN(raw) ? DEFAULT_GAME_SECONDS : Math.min(120, Math.max(5, raw));
+            configuredGameSeconds = clamped;
+            gameDurationRange.value = String(clamped);
+            gameDurationValue.textContent = `${clamped.toFixed(1)}s`;
+            if (!isPlaying) {
+                timeLeft = clamped;
+                timerDisplay.textContent = `${clamped.toFixed(1)}s`;
+            }
+        }
+
+        gameDurationRange.addEventListener('input', (e) => {
+            applyGameDuration(e.target.value);
         });
 
         function applyDropletSpeed(msVal) {
@@ -2230,6 +2274,7 @@
         resetDefaultsBtn.addEventListener('click', () => {
             applyTheme('dark');
             applyCustomUiColor(DEFAULT_UI_COLOR);
+            applyGameDuration(DEFAULT_GAME_SECONDS);
             applyDropletSpeed(DEFAULT_DROPLET_MS);
             applySoundState(true);
             applyDropSize(DEFAULT_DROP_SIZE);
@@ -2328,6 +2373,7 @@
         const totalWaterCollectedEl = document.getElementById('total-water-collected');
         const playAgainReflectionBtn = document.getElementById('play-again-reflection-btn');
         const reflectionForm = document.getElementById('reflection-form');
+        const saveReflectionBtn = document.getElementById('save-reflection-btn');
 
         const historyListEl = document.getElementById('history-list');
         const clearHistoryBtn = document.getElementById('clear-history-btn');
@@ -2337,13 +2383,12 @@
         const bucketFill = document.getElementById('bucket-fill');
 
         const TARGET_DROPS = 20;
-        const GAME_SECONDS = 20.0;
         const HISTORY_STORAGE_KEY = 'sarok_player_history_v1';
         const REVIEWS_STORAGE_KEY = 'sarok_documentary_reviews_v1';
 
         let currentPlayerName = '';
         let score = 0;
-        let timeLeft = GAME_SECONDS;
+        let timeLeft = DEFAULT_GAME_SECONDS;
         let isPlaying = false;
         let wonPopcorn = false;
         let timerInterval = null;
@@ -2522,10 +2567,10 @@
             stopGameCleanup();
             exitGameFullscreenIfAny();
             score = 0;
-            timeLeft = GAME_SECONDS;
+            timeLeft = configuredGameSeconds;
             wonPopcorn = false;
             scoreDisplay.textContent = `0 / ${TARGET_DROPS}`;
-            timerDisplay.textContent = `${GAME_SECONDS.toFixed(1)}s`;
+            timerDisplay.textContent = `${configuredGameSeconds.toFixed(1)}s`;
             bucketFill.style.height = '0%';
             countdownOverlay.classList.add('hidden');
             readyConfirmCard.classList.add('hidden');
@@ -2550,10 +2595,10 @@
         function beginCountdownThenGame() {
             stopGameCleanup();
             score = 0;
-            timeLeft = GAME_SECONDS;
+            timeLeft = configuredGameSeconds;
             wonPopcorn = false;
             scoreDisplay.textContent = `0 / ${TARGET_DROPS}`;
-            timerDisplay.textContent = `${GAME_SECONDS.toFixed(1)}s`;
+            timerDisplay.textContent = `${configuredGameSeconds.toFixed(1)}s`;
             bucketFill.style.height = '0%';
 
             readyConfirmCard.classList.add('hidden');
@@ -2591,11 +2636,11 @@
 
         function runActiveRaindropRound() {
             isPlaying = true;
-            timeLeft = GAME_SECONDS;
-            timerDisplay.textContent = `${GAME_SECONDS.toFixed(1)}s`;
+            timeLeft = configuredGameSeconds;
+            timerDisplay.textContent = `${configuredGameSeconds.toFixed(1)}s`;
 
             timerInterval = setInterval(() => {
-                timeLeft -= 0.1;
+                timeLeft = Math.max(0, Number((timeLeft - 0.1).toFixed(1)));
                 if (timeLeft <= 0) {
                     timeLeft = 0;
                     timerDisplay.textContent = '0.0s';
@@ -2743,6 +2788,9 @@
 
         reflectionForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            saveReflectionBtn.disabled = true;
+            saveReflectionBtn.textContent = 'Saving...';
+
             const q1Val = reflectionForm.querySelector('input[name="q1"]:checked')?.value || '';
             const q2Val = reflectionForm.querySelector('input[name="q2"]:checked')?.value || '';
             const q3Val = reflectionForm.querySelector('input[name="q3"]:checked')?.value || '';
@@ -2757,12 +2805,18 @@
                 timestamp: new Date().toLocaleString()
             };
 
-            await addHistoryEntry(entry);
-            switchView('history');
+            try {
+                await addHistoryEntry(entry);
+                switchView('history');
+            } finally {
+                saveReflectionBtn.disabled = false;
+                saveReflectionBtn.textContent = 'Save to History & View Documentary';
+            }
         });
 
         const reviewForm = document.getElementById('review-form');
         const reviewList = document.getElementById('review-list');
+        const submitReviewBtn = document.getElementById('submit-review-btn');
 
         function saveLocalReviews() {
             try {
@@ -2881,6 +2935,9 @@
 
             if (!name || !comment) return;
 
+            submitReviewBtn.disabled = true;
+            submitReviewBtn.textContent = 'Submitting...';
+
             const newRev = {
                 name,
                 role,
@@ -2889,41 +2946,47 @@
                 createdAt: Date.now()
             };
 
-            if (firestoreReady && db) {
-                try {
-                    const ref = await addDoc(collection(db, 'reviews'), newRev);
-                    savedReviews.unshift({ id: ref.id, ...newRev });
-                    saveLocalReviews();
-                    updateCloudStatusUI(`Review saved to Cloud Firestore (${firebaseConfig.projectId}).`, true);
-                    renderReviews();
-                    reviewForm.reset();
-                    return;
-                } catch (err) {
-                    console.error('Firestore addReview error:', err);
-                    savedReviews.unshift({
-                        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                        ...newRev
-                    });
-                    saveLocalReviews();
-                    updateCloudStatusUI(`Cloud save error (${err.code || err.message || err}). Saved locally.`, false);
-                    renderReviews();
-                    reviewForm.reset();
-                    return;
+            try {
+                if (firestoreReady && db) {
+                    try {
+                        const ref = await addDoc(collection(db, 'reviews'), newRev);
+                        savedReviews.unshift({ id: ref.id, ...newRev });
+                        saveLocalReviews();
+                        updateCloudStatusUI(`Review saved to Cloud Firestore (${firebaseConfig.projectId}).`, true);
+                        renderReviews();
+                        reviewForm.reset();
+                        return;
+                    } catch (err) {
+                        console.error('Firestore addReview error:', err);
+                        savedReviews.unshift({
+                            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                            ...newRev
+                        });
+                        saveLocalReviews();
+                        updateCloudStatusUI(`Cloud save error (${err.code || err.message || err}). Saved locally.`, false);
+                        renderReviews();
+                        reviewForm.reset();
+                        return;
+                    }
                 }
+
+                savedReviews.unshift({
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                    ...newRev
+                });
+
+                saveLocalReviews();
+                updateCloudStatusUI('Saved to Local Storage (firebaseConfig still has placeholders).', false);
+                renderReviews();
+                reviewForm.reset();
+            } finally {
+                submitReviewBtn.disabled = false;
+                submitReviewBtn.textContent = 'Submit Review';
             }
-
-            savedReviews.unshift({
-                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                ...newRev
-            });
-
-            saveLocalReviews();
-            updateCloudStatusUI('Saved to Local Storage (firebaseConfig still has placeholders).', false);
-            renderReviews();
-            reviewForm.reset();
         });
 
         applyCustomUiColor(DEFAULT_UI_COLOR);
+        applyGameDuration(DEFAULT_GAME_SECONDS);
         applyDropletSpeed(DEFAULT_DROPLET_MS);
         loadHistory();
         loadReviews();
