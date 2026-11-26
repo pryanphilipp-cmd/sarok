@@ -1113,7 +1113,36 @@
             align-items: flex-end;
             flex-wrap: wrap;
             gap: 1rem;
-            margin-bottom: 1.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .cloud-status-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .cloud-status-banner.cloud-ok {
+            border-color: rgba(74, 222, 128, 0.4);
+            color: var(--text-primary);
+        }
+
+        .cloud-status-banner.cloud-warn {
+            border-color: rgba(248, 113, 113, 0.45);
+            color: #fca5a5;
+        }
+
+        [data-theme="light"] .cloud-status-banner.cloud-warn {
+            color: #991b1b;
         }
 
         .history-list {
@@ -1223,7 +1252,7 @@
             display: grid;
             grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
             gap: clamp(1.75rem, 4vw, 3rem);
-            margin-top: 2rem;
+            margin-top: 1.5rem;
             align-items: start;
         }
 
@@ -1858,6 +1887,8 @@
                 <button type="button" id="clear-history-btn" class="btn-secondary" style="padding: 0.65rem 1.2rem; font-size: 0.8rem;">Clear History</button>
             </div>
 
+            <div id="history-cloud-status" class="cloud-status-banner">Checking storage status...</div>
+
             <div id="history-list" class="history-list"></div>
         </div>
     </section>
@@ -1867,6 +1898,8 @@
         <div class="page-container">
             <span class="section-eyebrow">Viewer Notes</span>
             <h2 class="section-title">DOCUMENTARY REVIEWS</h2>
+
+            <div id="reviews-cloud-status" class="cloud-status-banner" style="margin-top: 1.25rem; margin-bottom: 0;">Checking storage status...</div>
 
             <div class="reviews-layout">
                 <div id="review-list" class="review-list">
@@ -2016,6 +2049,23 @@
 
         let db = null;
         let firestoreReady = false;
+        let lastCloudMessage = 'Local Storage mode (replace firebaseConfig placeholders to enable Cloud Firestore sync).';
+        let lastCloudIsOk = false;
+
+        const historyCloudStatusEl = document.getElementById('history-cloud-status');
+        const reviewsCloudStatusEl = document.getElementById('reviews-cloud-status');
+
+        function updateCloudStatusUI(message, isOk) {
+            lastCloudMessage = message;
+            lastCloudIsOk = isOk;
+
+            [historyCloudStatusEl, reviewsCloudStatusEl].forEach(el => {
+                if (!el) return;
+                el.textContent = message;
+                el.classList.toggle('cloud-ok', isOk);
+                el.classList.toggle('cloud-warn', !isOk);
+            });
+        }
 
         try {
             const hasRealConfig =
@@ -2028,9 +2078,14 @@
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
                 firestoreReady = true;
+                updateCloudStatusUI(`Cloud Firestore connected (${firebaseConfig.projectId}).`, true);
+            } else {
+                updateCloudStatusUI(lastCloudMessage, false);
             }
         } catch (err) {
             firestoreReady = false;
+            console.error('Firebase init error:', err);
+            updateCloudStatusUI(`Firebase init failed (${err.message || err}). Using Local Storage fallback.`, false);
         }
 
         const navTabs = document.querySelectorAll('.nav-tab');
@@ -2310,9 +2365,15 @@
                     const snap = await getDocs(q);
                     sessionHistory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     saveLocalHistory();
+                    updateCloudStatusUI(`Cloud Firestore synced (${sessionHistory.length} history record(s)).`, true);
                     renderHistory();
                     return;
-                } catch (err) {}
+                } catch (err) {
+                    console.error('Firestore loadHistory error:', err);
+                    updateCloudStatusUI(`Cloud read error: ${err.code || err.message || err}. Showing Local Storage.`, false);
+                }
+            } else {
+                updateCloudStatusUI(lastCloudMessage, lastCloudIsOk);
             }
 
             try {
@@ -2325,19 +2386,29 @@
         }
 
         async function addHistoryEntry(entry) {
+            const payload = { ...entry, createdAt: Date.now() };
+
             if (firestoreReady && db) {
                 try {
-                    const payload = { ...entry, createdAt: Date.now() };
                     const ref = await addDoc(collection(db, 'history'), payload);
                     sessionHistory.unshift({ id: ref.id, ...payload });
                     saveLocalHistory();
+                    updateCloudStatusUI(`Saved to Cloud Firestore (${firebaseConfig.projectId}).`, true);
                     renderHistory();
                     return;
-                } catch (err) {}
+                } catch (err) {
+                    console.error('Firestore addHistoryEntry error:', err);
+                    sessionHistory.unshift({ id: `${Date.now()}`, ...payload });
+                    saveLocalHistory();
+                    updateCloudStatusUI(`Cloud save failed (${err.code || err.message || err}). Saved to Local Storage instead.`, false);
+                    renderHistory();
+                    return;
+                }
             }
 
-            sessionHistory.unshift({ ...entry, createdAt: Date.now() });
+            sessionHistory.unshift({ id: `${Date.now()}`, ...payload });
             saveLocalHistory();
+            updateCloudStatusUI('Saved to Local Storage (firebaseConfig still has placeholders).', false);
             renderHistory();
         }
 
@@ -2415,7 +2486,11 @@
                 try {
                     const snap = await getDocs(collection(db, 'history'));
                     await Promise.all(snap.docs.map(d => deleteDoc(doc(db, 'history', d.id))));
-                } catch (err) {}
+                    updateCloudStatusUI('Cleared history in Cloud Firestore and Local Storage.', true);
+                } catch (err) {
+                    console.error('Firestore clearHistory error:', err);
+                    updateCloudStatusUI(`Cloud clear error (${err.code || err.message || err}). Cleared Local Storage.`, false);
+                }
             }
             sessionHistory = [];
             saveLocalHistory();
@@ -2702,9 +2777,15 @@
                     const snap = await getDocs(q);
                     savedReviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     saveLocalReviews();
+                    updateCloudStatusUI(`Cloud Firestore synced (${savedReviews.length} review(s)).`, true);
                     renderReviews();
                     return;
-                } catch (err) {}
+                } catch (err) {
+                    console.error('Firestore loadReviews error:', err);
+                    updateCloudStatusUI(`Cloud read error: ${err.code || err.message || err}. Showing Local Storage.`, false);
+                }
+            } else {
+                updateCloudStatusUI(lastCloudMessage, lastCloudIsOk);
             }
 
             try {
@@ -2720,7 +2801,11 @@
             if (firestoreReady && db && revId) {
                 try {
                     await deleteDoc(doc(db, 'reviews', revId));
-                } catch (err) {}
+                    updateCloudStatusUI('Deleted review from Cloud Firestore.', true);
+                } catch (err) {
+                    console.error('Firestore deleteReviewItem error:', err);
+                    updateCloudStatusUI(`Cloud delete error (${err.code || err.message || err}). Removed locally.`, false);
+                }
             }
             savedReviews = savedReviews.filter(item => item.id !== revId);
             saveLocalReviews();
@@ -2809,10 +2894,22 @@
                     const ref = await addDoc(collection(db, 'reviews'), newRev);
                     savedReviews.unshift({ id: ref.id, ...newRev });
                     saveLocalReviews();
+                    updateCloudStatusUI(`Review saved to Cloud Firestore (${firebaseConfig.projectId}).`, true);
                     renderReviews();
                     reviewForm.reset();
                     return;
-                } catch (err) {}
+                } catch (err) {
+                    console.error('Firestore addReview error:', err);
+                    savedReviews.unshift({
+                        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                        ...newRev
+                    });
+                    saveLocalReviews();
+                    updateCloudStatusUI(`Cloud save error (${err.code || err.message || err}). Saved locally.`, false);
+                    renderReviews();
+                    reviewForm.reset();
+                    return;
+                }
             }
 
             savedReviews.unshift({
@@ -2821,6 +2918,7 @@
             });
 
             saveLocalReviews();
+            updateCloudStatusUI('Saved to Local Storage (firebaseConfig still has placeholders).', false);
             renderReviews();
             reviewForm.reset();
         });
