@@ -2744,6 +2744,7 @@
         }
 
         function recordCatch() {
+            if (!isPlaying || score >= TARGET_DROPS) return;
             score++;
             scoreDisplay.textContent = `${score} / ${TARGET_DROPS}`;
 
@@ -2754,6 +2755,11 @@
             vessel.classList.remove("bucket-bump");
             void vessel.offsetWidth;
             vessel.classList.add("bucket-bump");
+
+            if (score >= TARGET_DROPS) {
+                wonPopcorn = true;
+                showAfterGameReflection();
+            }
         }
 
         function showAfterGameReflection() {
